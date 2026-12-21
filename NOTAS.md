@@ -1,0 +1,3 @@
+- **Um programa aberto por vez:** se você abrir o Helldivers OP com ele já aberto, não aparece outro. A janela que já estava aberta vem para a frente, mesmo minimizada.
+- Se o programa aberto estiver travado, aparece uma pergunta depois de 15 segundos para abrir outro mesmo assim.
+- A trava vale entre cópias da v1.27 em diante; uma versão antiga em outra pasta ainda abre junto.
