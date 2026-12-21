@@ -1,0 +1,9 @@
+name: Publicar
+        if: steps.pacote.outputs.pular != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.pacote.outputs.versao }}"
+          gh release create "v$V" "${{ steps.pacote.outputs.zip }}" "${{ steps.pacote.outputs.zip }}.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target main --title "Helldivers OP $V" --notes-file NOTAS.md --latest
