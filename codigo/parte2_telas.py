@@ -71,6 +71,8 @@ def app_init(self, root):
 
     # --- preferencias novas (chaves que a 1.2 ignora e preserva) ---
     self.auto_confirm = tk.BooleanVar(root, bool(get('auto_confirm', True)))
+    self.capture_sound = tk.BooleanVar(root, bool(get('capture_sound', True)))
+    self.capture_volume = tk.IntVar(root, ui_number(get('capture_volume', 80), 5, 100, 80))
     self.shift_send = tk.BooleanVar(root, bool(get('shift_send', True)))
     self.update_auto = tk.BooleanVar(root, bool(get('update_auto', True)))
     UI_SHIFT['on'] = self.shift_send.get()
@@ -475,6 +477,17 @@ def ui_build_voice(self, page):
     self.ui_switch(box, 'Confirmação automática da captura', self.auto_confirm, self.ui_auto_confirm, lock=False,
                    tip='Quando os quatro equipamentos são reconhecidos com segurança, a captura é aplicada sem '
                        'clique. Com qualquer dúvida, a janela de conferência continua aparecendo.').pack(anchor='w')
+    self.ui_switch(box, 'Tocar som na confirmação automática', self.capture_sound, self.ui_sound_changed, lock=False,
+                   tip='Toca um aviso quando a captura é aplicada sozinha. Desligue para silenciar.').pack(anchor='w')
+    row = self.ui_line(box, (2, 2))
+    self.label(row, 'Volume do som (%)', INK, ('Segoe UI', 9)).pack(side='left')
+    UiButton(row, 'Testar', lambda: self.ui_play_sound(test=True), width=70, height=26).pack(side='right', padx=(8, 0))
+    tk.Label(row, textvariable=self.capture_volume, bg=PANEL, fg=GOLD, width=4, anchor='e',
+             font=('Segoe UI', 9, 'bold')).pack(side='right')
+    tk.Scale(row, from_=5, to=100, orient='horizontal', variable=self.capture_volume, showvalue=False, bg=GOLD,
+             activebackground='#ffe15b', troughcolor='#2a2f37', highlightthickness=0, bd=0, sliderrelief='flat',
+             sliderlength=14, width=9, length=150, command=lambda v: self.root.after_idle(self.ui_sound_changed)
+             ).pack(side='right', pady=4)
     row = self.ui_line(box, (5, 2))
     self.label(row, 'Confiança mínima (%)', INK, ('Segoe UI', 9)).pack(side='left')
     self.ui_info(row, 'Comandos de voz reconhecidos abaixo deste percentual são ignorados.').pack(side='left', padx=5)

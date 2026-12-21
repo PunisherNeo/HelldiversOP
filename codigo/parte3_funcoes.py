@@ -189,6 +189,8 @@ def overlay_style(cfg):
     style['alpha'] = ui_number(raw.get('alpha'), 30, 100, 88)
     if raw.get('theme') in UI_OVERLAY_THEMES:
         style['theme'] = raw['theme']
+    if raw.get('layout') in UI_OVERLAY_LAYOUTS:
+        style['layout'] = raw['layout']
     for key in ('title', 'icon', 'name', 'phrase', 'arrows', 'base'):
         if isinstance(raw.get(key), bool):
             style[key] = raw[key]
@@ -206,12 +208,20 @@ def overlay_draw(app, parent, items, style):
     panel = tk.Frame(parent, bg=colors['bg'], padx=px(8), pady=px(6), highlightthickness=1,
                      highlightbackground=colors['border'])
     panel.pack(fill='both', expand=True)
+    side = style['layout'] == 'Horizontal'  # lado a lado, para a borda de cima ou de baixo da tela
     if style['title']:
-        tk.Label(panel, text='ESTRATÉGIAS  /  VOZ', bg=colors['bg'], fg=GOLD, font=font(9, 'bold'),
-                 anchor='w').pack(fill='x', pady=(0, px(5)))
+        if side:
+            tk.Label(panel, text='ESTRATÉGIAS\n/  VOZ', bg=colors['bg'], fg=GOLD, font=font(8, 'bold'),
+                     justify='left').pack(side='left', padx=(0, px(6)))
+        else:
+            tk.Label(panel, text='ESTRATÉGIAS  /  VOZ', bg=colors['bg'], fg=GOLD, font=font(9, 'bold'),
+                     anchor='w').pack(fill='x', pady=(0, px(5)))
     for name, phrase, code in items:
         row = tk.Frame(panel, bg=colors['row'], padx=px(5), pady=px(4))
-        row.pack(fill='x', pady=px(2))
+        if side:
+            row.pack(side='left', fill='y', padx=px(2))
+        else:
+            row.pack(fill='x', pady=px(2))
         if style['icon']:
             tk.Label(row, image=app.strategy_icon(name, px(34)), bg=colors['row'], takefocus=False).pack(
                 side='left', padx=(0, px(7) if style['name'] or style['phrase'] or style['arrows'] else 0))
@@ -219,7 +229,7 @@ def overlay_draw(app, parent, items, style):
             continue
         col = tk.Frame(row, bg=colors['row'])
         col.pack(side='left', fill='x', expand=True)
-        kw = dict(bg=colors['row'], wraplength=px(166), justify='left', anchor='w')
+        kw = dict(bg=colors['row'], wraplength=px(118 if side else 166), justify='left', anchor='w')
         if style['name']:
             tk.Label(col, text=overlay_name(name), fg=colors['name'], font=font(8), **kw).pack(fill='x')
         if style['phrase']:
@@ -231,17 +241,19 @@ def overlay_draw(app, parent, items, style):
     return panel
 
 
-def overlay_fit(app, parent, items, style, height):
-    """Desenha o painel e, se a lista nao couber na altura do jogo, reduz o tamanho ate caber."""
+def overlay_fit(app, parent, items, style, height, width=1920):
+    """Desenha o painel e, se nao couber no jogo (altura, ou largura quando lado a lado), reduz ate caber."""
     style = dict(style)
+    side = style['layout'] == 'Horizontal'
     while True:
         panel = overlay_draw(app, parent, items, style)
         panel.update_idletasks()
-        need = panel.winfo_reqheight()
-        if need <= height or style['scale'] <= 40:
+        need, room = (panel.winfo_reqwidth(), width) if side else (panel.winfo_reqheight(), height)
+        if need <= room or style['scale'] <= 40:
+            panel.ui_scale = style['scale']
             return panel
         panel.destroy()
-        style['scale'] = max(40, min(style['scale'] - 4, int(style['scale'] * height / need)))
+        style['scale'] = max(40, min(style['scale'] - 4, int(style['scale'] * room / need)))
 
 
 def overlay_render(self, items):
@@ -261,7 +273,8 @@ def overlay_render(self, items):
     for child in win.winfo_children():
         child.destroy()
     bounds = self.game_bounds()
-    overlay_fit(self.app, win, items, style, bounds[3] - bounds[1] if bounds else 1080)
+    overlay_fit(self.app, win, items, style, bounds[3] - bounds[1] if bounds else 1080,
+                bounds[2] - bounds[0] - 24 if bounds else 1896)
     win.update_idletasks()
     self.content = items
     self.position = None
@@ -318,8 +331,8 @@ def ui_build_overlay(self, page):
     slider(box, 'Horizontal (%)', self.overlay_x, 0, 100, self.ui_overlay_changed)
     slider(box, 'Vertical (%)', self.overlay_y, 0, 100, self.ui_overlay_changed)
     row = self.ui_line(box, (5, 0))
-    for text, x, y in (('Esquerda', 0, 50), ('Centro', 50, 50), ('Direita', 100, 50)):
-        UiButton(row, text, lambda x=x, y=y: self.ui_overlay_place(x, y), width=92, height=28).pack(side='left', padx=(0, 5))
+    for text, x, y in (('Esquerda', 0, 50), ('Centro', 50, 50), ('Direita', 100, 50), ('Topo', 50, 0)):
+        UiButton(row, text, lambda x=x, y=y: self.ui_overlay_place(x, y), width=80, height=28).pack(side='left', padx=(0, 5))
 
     box = cards.card('APARÊNCIA')
     slider(box, 'Tamanho (%)', self.ui_style['scale'], 70, 160, self.ui_overlay_changed)
@@ -329,6 +342,13 @@ def ui_build_overlay(self, page):
     theme = ttk.Combobox(row, textvariable=self.ui_style['theme'], values=list(UI_OVERLAY_THEMES), state='readonly', width=16)
     theme.pack(side='right')
     theme.bind('<<ComboboxSelected>>', self.ui_overlay_changed)
+    row = self.ui_line(box, (3, 2))
+    self.label(row, 'Disposição', INK, ('Segoe UI', 9)).pack(side='left')
+    self.ui_info(row, 'Vertical: um embaixo do outro. Horizontal: lado a lado, para a borda de cima da tela. '
+                      'Ao trocar, o painel vai para o lugar mais comum de cada uma; depois é só arrastar.').pack(side='left', padx=5)
+    layout = ttk.Combobox(row, textvariable=self.ui_style['layout'], values=UI_OVERLAY_LAYOUTS, state='readonly', width=16)
+    layout.pack(side='right')
+    layout.bind('<<ComboboxSelected>>', self.ui_overlay_layout)
     self.label(box, 'Informações exibidas', MUTED, ('Segoe UI', 9)).pack(anchor='w', pady=(6, 1))
     row = self.ui_line(box, 0)
     for j, (key, text) in enumerate((('title', 'Título'), ('icon', 'Ícone'), ('name', 'Nome'), ('phrase', 'Comando de voz'),
@@ -346,9 +366,11 @@ def ui_build_overlay(self, page):
     canvas.bind('<Configure>', self.ui_overlay_soon)
     canvas.bind('<Button-1>', self.ui_overlay_drag)
     canvas.bind('<B1-Motion>', self.ui_overlay_drag)
-    self.ui_sample = tk.Frame(box, bg=PANEL)
+    self.ui_sample = tk.Frame(box, bg=PANEL, width=440, height=120)
+    self.ui_sample.pack_propagate(False)  # tamanho definido a cada desenho; nao acompanha o conteudo enquanto ele e trocado
     self.ui_sample.pack(pady=(8, 4))
     self.ui_sample_note = self.label(box, '', MUTED, ('Segoe UI', 9))
+    self.ui_sample_note.configure(wraplength=440, justify='left')
     self.ui_sample_note.pack(anchor='w')
     UiButton(box, 'Restaurar padrão do overlay', self.ui_overlay_reset, width=215, height=30).pack(anchor='w', pady=(6, 0))
 
@@ -362,8 +384,12 @@ def ui_overlay_sample(self):
     return items, 'Exemplo: preencha as linhas 4 a 10 em Operações para ver as suas.'
 
 
-def ui_overlay_soon(self, _event=None):
-    """Agrupa os redesenhos pedidos por mudancas de tamanho."""
+def ui_overlay_soon(self, event=None):
+    """Agrupa os redesenhos pedidos por mudancas de tamanho. So a largura da tela em miniatura importa."""
+    if event is not None:
+        if getattr(self, 'ui_screen_width', None) == event.width:
+            return
+        self.ui_screen_width = event.width
     if self.ui_preview_job is None:
         self.ui_preview_job = self.root.after(60, self.ui_overlay_preview)
 
@@ -386,9 +412,33 @@ def ui_overlay_paint(self):
         child.destroy()
     items, note = self.ui_overlay_sample()
     style = overlay_style(self.cfg)
-    panel = overlay_fit(self, self.ui_sample, items, style, 1080)
+    room = 1896
+    if style['layout'] == 'Horizontal':
+        # Lado a lado o painel real passa da largura do quadro: a amostra encolhe para caber.
+        room = 430  # fixo: medir o quadro faria a amostra e o quadro se redimensionarem um ao outro sem parar
+        real = overlay_draw(self, self.ui_sample, items, style)
+        real.update_idletasks()
+        real_size = (real.winfo_reqwidth(), real.winfo_reqheight())
+        real.destroy()
+        if real_size[0] > room:
+            note = ((note + ' ') if note else '') + 'Amostra reduzida para caber aqui; no jogo fica no tamanho escolhido.'
+    panel = overlay_fit(self, self.ui_sample, items, style, 1080, room)
+    shown, small = len(items), dict(style, scale=panel.ui_scale)
+    while style['layout'] == 'Horizontal' and shown > 1 and panel.winfo_reqwidth() > room:
+        # Nem no menor tamanho cabem todas: a amostra mostra as primeiras e avisa quantas ficaram de fora.
+        panel.destroy()
+        shown -= 1
+        panel = overlay_draw(self, self.ui_sample, items[:shown], small)
+        panel.update_idletasks()
+    if shown < len(items):
+        note += ' Na amostra aparecem %d de %d.' % (shown, len(items))
     self.ui_sample_note.configure(text=note)
+    panel.pack_configure(fill='none', expand=True)
     panel.update_idletasks()
+    size = (max(440, panel.winfo_reqwidth() + 2), panel.winfo_reqheight() + 2)
+    if (int(self.ui_sample.cget('width')), int(self.ui_sample.cget('height'))) != size:
+        self.ui_sample.configure(width=size[0], height=size[1])
+    real_size = real_size if style['layout'] == 'Horizontal' else (panel.winfo_reqwidth(), panel.winfo_reqheight())
     canvas, w = self.ui_screen, self.ui_screen.winfo_width()
     if w < 50:
         return
@@ -405,8 +455,7 @@ def ui_overlay_paint(self):
     canvas.create_rectangle(left, 1, left + sw, h, outline=MUTED, fill='#0b0f12')
     for line in ((left + sw // 2, 4, left + sw // 2, h - 4), (left + 4, h // 2, left + sw - 4, h // 2)):
         canvas.create_line(*line, fill=EDGE, dash=(3, 4))
-    x, y, pw, ph = overlay_position((0, 0, 1920, 1080), panel.winfo_reqwidth(), panel.winfo_reqheight(),
-                                    self.overlay_x.get(), self.overlay_y.get())
+    x, y, pw, ph = overlay_position((0, 0, 1920, 1080), *real_size, self.overlay_x.get(), self.overlay_y.get())
     colors = UI_OVERLAY_THEMES[style['theme']]
     canvas.create_rectangle(left + x * k, y * k, left + (x + pw) * k, (y + ph) * k, fill=colors['row'], outline=GOLD)
     canvas.create_text(left + (x + pw / 2) * k, (y + ph / 2) * k, text='PAINEL', fill=GOLD, font=('Segoe UI', 7, 'bold'))
@@ -445,6 +494,14 @@ def ui_overlay_changed(self, _event=None):
             self.ui_overlay_preview()
 
     self.ui_overlay_job = self.root.after(120, finish)
+
+
+def ui_overlay_layout(self, _event=None):
+    """Trocar a disposicao leva o painel ao lugar comum dela: topo no meio, ou esquerda no meio."""
+    if self.ui_style['layout'].get() == 'Horizontal':
+        self.ui_overlay_place(50, 0)
+    else:
+        self.ui_overlay_place(0, 50)
 
 
 def ui_overlay_seconds(self):
@@ -807,7 +864,8 @@ def save(self):
             overlay_voice_enabled=self.overlay_voice_enabled.get(),
             overlay_voice_phrase=self.overlay_phrase.get(),
             overlay_x=self.overlay_x.get(), overlay_y=self.overlay_y.get(),
-            auto_confirm=self.auto_confirm.get(), shift_send=self.shift_send.get(), update_auto=self.update_auto.get(), ui_show_ms=self.show_ms.get(),
+            auto_confirm=self.auto_confirm.get(), capture_sound=self.capture_sound.get(),
+            capture_volume=ui_number(self.capture_volume.get(), 5, 100, 80), shift_send=self.shift_send.get(), update_auto=self.update_auto.get(), ui_show_ms=self.show_ms.get(),
             ui_compact=self.compact.get(), ui_keep_window=self.keep_window.get())
         if self.ui_geometry:
             self.cfg['ui_window'] = list(self.ui_geometry) if self.keep_window.get() else None

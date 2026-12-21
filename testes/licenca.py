@@ -4,7 +4,7 @@ def mods(p):
     while q<tl:
         n,pos,cl,ul,fl,tc=struct.unpack('!IIIIBc',t[q:q+18]); raw=d[b+pos:b+pos+cl]; r[t[q+18:q+n].rstrip(b'\0').decode()]=zlib.decompress(raw) if fl else raw; q+=n
     return r
-a=mods('/home/claude/hd_projeto/Helldivers OP 1.0/Helldivers OP.exe'); b=mods('saida/Helldivers OP v1.9/Helldivers OP.exe')
+a=mods('/home/claude/hd_projeto/Helldivers OP 1.0/Helldivers OP.exe'); b=mods('saida/Helldivers OP v1.10/Helldivers OP.exe')
 print('modulos alterados:',[k for k in a if a[k]!=b.get(k)],'| acrescentados:',set(b)-set(a))
 def fl(c,p=''):
     r={}

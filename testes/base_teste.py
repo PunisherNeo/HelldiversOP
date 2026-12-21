@@ -17,7 +17,7 @@ def abrir(exe,cfg):
         q+=n
     m=types.ModuleType('hd'); m.__file__=I_+'/HelldiversOP.pyw'; sys.modules['hd']=m
     exec(co,m.__dict__); antes=set(m.__dict__)
-    cam=[k for k in co.co_consts if isinstance(k,types.CodeType) and k.co_filename=='HelldiversOP_v19.py'][0]
+    cam=[k for k in co.co_consts if isinstance(k,types.CodeType) and k.co_filename=='HelldiversOP_v110.py'][0]
     novos={k.co_name for k in cam.co_consts if isinstance(k,types.CodeType)}
     m.colisao=sorted(novos&antes)
     exec(cam,m.__dict__); return m

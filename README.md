@@ -38,7 +38,7 @@ Releases marcadas como *pre-release* ou rascunho não são oferecidas, porque o 
 
 ## Código
 
-- `codigo/`: a camada da versão atual, em partes (`parte1` a `parte9`), e os scripts de montagem. `montar.sh` junta as partes e `gerar19.py` injeta a camada no executável 1.0 original; `pacote19.py` monta a pasta de distribuição. Precisa do `Helldivers OP.exe` 1.0 original (não incluído) e do pacote `bytecode` 0.19.3 (`pip install bytecode==0.19.3`).
+- `codigo/`: a camada da versão atual, em partes (`parte1` a `parte10`), e os scripts de montagem. `montar.sh` junta as partes e `gerar110.py` injeta a camada no executável 1.0 original; `pacote110.py` monta a pasta de distribuição e coloca o som da confirmação automática em `_internal/sons/identificado.mp3` (o MP3 não fica no repositório, só no zip da release). Precisa do `Helldivers OP.exe` 1.0 original (não incluído) e do pacote `bytecode` 0.19.3 (`pip install bytecode==0.19.3`).
 - `testes/`: testes que carregam o executável gerado no Python, com as chamadas do Windows simuladas.
 
 A verificação de licença do programa original não é alterada pela camada.

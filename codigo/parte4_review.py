@@ -76,6 +76,7 @@ def review_icons(self, img, regions, refs=None, error=None, matches=None, window
             self.root.after(1500, window.destroy)
         self.restore_after_capture()
         self.apply_equipped([m[0] for m in matches])
+        self.ui_play_sound()
         return
     # <<< confirmacao automatica
 
