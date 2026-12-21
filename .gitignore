@@ -1,0 +1,6 @@
+*.exe
+*.zip
+*.sha256
+__pycache__/
+saida/
+lib/

@@ -1,0 +1,31 @@
+
+
+# ---------------------------------------------------------------- instalacao sobre o programa original
+
+ui_original_activation_error = App.activation_error
+ui_original_capture_screen = App.capture_screen
+
+App.__init__ = app_init
+LoadoutOverlay.render = overlay_render
+App.edit_overlay = lambda self: self.show_page('overlay')
+App.edit_actions = lambda self: self.show_page('acoes')
+for _f in (
+        ui_info, ui_switch, ui_spin, ui_line, ui_fact, ui_ask_name, show_page, ui_wheel,
+        ui_styles, ui_header, ui_bottom, ui_build_ops, ui_build_voice, ui_build_overlay, ui_build_actions, ui_build_config,
+        ui_fit, ui_ms_changed, ui_compact_changed, ui_auto_confirm, ui_default_interval, ui_interval_all,
+        ui_window, ui_track_window, ui_reset_window, ui_states, ui_refresh, ui_tick, add_rearm_row,
+        ui_profiles_start, profile_data, profile_dirty, profile_refresh, profile_locked, profile_save, profile_apply,
+        profile_pick, profile_new, profile_duplicate, profile_rename, profile_delete, profile_menu,
+        ui_overlay_sample, ui_overlay_soon, ui_overlay_preview, ui_overlay_paint, ui_overlay_drag, ui_overlay_place, ui_overlay_changed, ui_overlay_seconds,
+        ui_overlay_reset, overlay_changed, toggle_overlay_voice,
+        action_used, action_list, action_show, action_changed, action_leave, action_select, action_new, action_warn,
+        action_output, action_hot, action_save, action_delete, action_test,
+        ui_build_strategies, user_list, user_show, user_note, user_picture, user_values, user_changed, user_leave,
+        user_select, user_new, user_arrows, user_ready, user_crop, user_check, user_from_file, user_from_clipboard,
+        user_from_screen, user_folder, user_save, user_replace, user_refresh, user_delete,
+        ui_shift_changed, ui_update_start, ui_update_schedule, ui_update_auto_changed, ui_update_check, ui_update_wait,
+        ui_update_checked, ui_update_refresh, ui_update_button_click, ui_update_offer, ui_update_install, ui_update_launch,
+        ui_focus_back, capture_screen, ui_withdraw, ui_show_root, restore_after_capture,
+        save, apply_equipped, review_icons, activation_error):
+    setattr(App, _f.__name__, _f)
+del _f
