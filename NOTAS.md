@@ -1,0 +1,1 @@
+- **Ícones novos na aba Nave:** amostras comum, rara e super e requisições usam agora as imagens que aparecem no jogo, no "Tenho agora", no "Falta para completar" e no preço de cada módulo.
