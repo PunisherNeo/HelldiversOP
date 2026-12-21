@@ -25,6 +25,9 @@ O registro fica em `atualizacao.log`, na pasta de configurações.
 
 ## Como publicar uma versão nova
 
+O jeito automático: a branch `publicar` guarda um único commit com `VERSAO` (ex.: `1.11`), `NOTAS.md`, `Helldivers OP v1.11.zip` e `Helldivers OP v1.11.zip.sha256`. Depois de atualizá-la, rode a automação **Publicar versão** (aba Actions › Run workflow, na branch `main`): ela confere o pacote e cria a release `v1.11`. Também dá para criar a release à mão no site, seguindo a tabela abaixo.
+
+
 Cada release precisa ter, nesta ordem de importância:
 
 | Item | Exemplo | Observação |
