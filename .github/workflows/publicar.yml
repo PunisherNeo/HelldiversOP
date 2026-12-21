@@ -1,4 +1,41 @@
-name: Publicar
+name: Publicar versão
+
+on:
+  push:
+    branches: [publicar]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: publicar
+
+      - name: Conferir o pacote
+        id: pacote
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSAO=$(tr -d ' \r\n' < VERSAO)
+          ZIP="Helldivers OP v$VERSAO.zip"
+          test -f "$ZIP" && test -f "$ZIP.sha256" && test -f NOTAS.md
+          sha256sum -c "$ZIP.sha256"
+          unzip -tq "$ZIP"
+          echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSAO" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A versão v$VERSAO já existe; nada a fazer."
+            echo "pular=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar
         if: steps.pacote.outputs.pular != 'true'
         shell: bash
         env:
