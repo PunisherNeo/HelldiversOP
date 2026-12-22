@@ -191,7 +191,7 @@ def overlay_style(cfg):
         style['theme'] = raw['theme']
     if raw.get('layout') in UI_OVERLAY_LAYOUTS:
         style['layout'] = raw['layout']
-    for key in ('title', 'icon', 'name', 'phrase', 'arrows', 'base', 'cooldown'):
+    for key in ('title', 'icon', 'name', 'phrase', 'arrows', 'base', 'extras', 'cooldown'):
         if isinstance(raw.get(key), bool):
             style[key] = raw[key]
     if not (style['icon'] or style['name'] or style['phrase'] or style['arrows']):
@@ -234,14 +234,23 @@ def overlay_draw(app, parent, items, style):
         if style.get('cooldown'):
             info = ui_cooldown(name, ui_ship_levels(app.cfg))
             cool = ui_cooldown_cell(info).replace(' ', '\u00a0') if info else ''  # o tempo nao quebra no meio
+        counted = None  # rotulo que recebe a contagem da recarga (atualizado pelo App a cada 250 ms)
         if style['name']:
-            tk.Label(col, text=overlay_name(name) + ('  ·  ' + cool if cool else ''), fg=colors['name'], font=font(8),
-                     **kw).pack(fill='x')
+            base = overlay_name(name) + ('  ·  ' + cool if cool else '')
+            counted = tk.Label(col, text=base, fg=colors['name'], font=font(8), **kw)
+            counted.pack(fill='x')
         elif cool:
-            tk.Label(col, text=cool, fg=colors['name'], font=font(8), **kw).pack(fill='x')
+            base = cool
+            counted = tk.Label(col, text=cool, fg=colors['name'], font=font(8), **kw)
+            counted.pack(fill='x')
         if style['phrase']:
-            tk.Label(col, text=phrase or 'Sem comando de voz', fg=GOLD if phrase else MUTED, font=font(11, 'bold'),
-                     **kw).pack(fill='x')
+            label = tk.Label(col, text=phrase or 'Sem comando de voz', fg=GOLD if phrase else MUTED, font=font(11, 'bold'),
+                             **kw)
+            label.pack(fill='x')
+            if counted is None:
+                counted, base = label, label.cget('text')
+        if counted is not None and parent is not getattr(app, 'ui_sample', None) and hasattr(app, 'ui_overlay_cool'):
+            app.ui_overlay_cool.append((counted, name, base))
         if style['arrows']:
             tk.Label(col, text=app.show_code(code).replace('  ', ' '), fg=GOLD, font=font(9),
                      **kw).pack(fill='x')
@@ -292,9 +301,15 @@ def overlay_items(cfg, slots):
 
     As linhas 1 a 3 (Reforco, S.O.S. e Reabastecimento) so entram com a opcao da aba Overlay ligada.
     """
-    first = 0 if overlay_style(cfg)['base'] else 3
+    style = overlay_style(cfg)
+    rows = list(slots[0 if style['base'] else 3:7])
+    if style['extras']:
+        rows += slots[7:10]
+    # A linha 11 (Rearmar Aguia) so aparece se alguma Aguia mostrada precisar dela.
+    if len(slots) > 10 and any(str(s.get('strategy', '')).startswith('Águia | ') and s.get('code') for s in rows):
+        rows += slots[10:]
     return tuple((s.get('strategy') or CATALOG[0][0], str(s.get('phrase', '')).strip(), s['code'])
-                 for s in slots[first:] if s.get('code'))
+                 for s in rows if s.get('code'))
 
 
 def overlay_name(name):
@@ -311,7 +326,8 @@ def ui_build_overlay(self, page):
         self.root, v) for k, v in style.items()}
 
     box = cards.card('EXIBIÇÃO', tip='O painel aparece sobre o jogo, mostra as estratégias da lista atual e não '
-                     'recebe cliques. Entram as linhas 4 a 10 preenchidas (por captura, perfil ou à mão) e o Rearmar Águia.')
+                     'recebe cliques. Entram as linhas 4 a 10 preenchidas (por captura, perfil ou à mão) e o Rearmar Águia; '
+                     'desligue Linhas 8 a 10 para mostrar só as 4 equipadas.')
     self.ui_switch(box, 'Ativar overlay de estratégias', self.overlay_enabled, self.overlay_changed, lock=False).pack(anchor='w')
     self.ui_switch(box, 'Ligar e desligar por voz', self.overlay_voice_enabled, self.save).pack(anchor='w')
     row = self.ui_line(box, (5, 2))
@@ -359,7 +375,7 @@ def ui_build_overlay(self, page):
     self.label(box, 'Informações exibidas', MUTED, ('Segoe UI', 9)).pack(anchor='w', pady=(6, 1))
     row = self.ui_line(box, 0)
     for j, (key, text) in enumerate((('title', 'Título'), ('icon', 'Ícone'), ('name', 'Nome'), ('phrase', 'Comando de voz'),
-                                     ('arrows', 'Setas'), ('base', 'Linhas 1 a 3'), ('cooldown', 'Recarga'))):
+                                     ('arrows', 'Setas'), ('base', 'Linhas 1 a 3'), ('extras', 'Linhas 8 a 10'), ('cooldown', 'Recarga'))):
         self.ui_switch(row, text, self.ui_style[key], self.ui_overlay_changed, lock=False).grid(
             row=j // 3, column=j % 3, sticky='w', padx=(0, 12))
 

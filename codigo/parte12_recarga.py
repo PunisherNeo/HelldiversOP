@@ -151,13 +151,17 @@ def ui_cooldown_column(self, grid):
     head = self.label(grid, 'RECARGA', MUTED, ('Segoe UI', 8, 'bold'))
     head.grid(row=0, column=5, sticky='w', padx=5, pady=(1, 2))
     UiTip(head, 'Tempo de recarga com os módulos marcados na aba Nave. Dourado: algum módulo reduz o tempo.\n'
-                'Águias: usos por rearme e tempo entre usos. Passe o mouse para ver o detalhe.')
+                'Águias: usos por rearme e tempo entre usos. Passe o mouse para ver o detalhe.\n'
+                'Depois de enviar uma estratégia, mostra a contagem (⏱); clique nela para zerar.')
     self.ui_cool_cells = []
     for i in range(11):
         w = tk.Label(grid, text='', bg=PANEL, fg=MUTED, anchor='e', font=('Segoe UI', 9, 'bold'), padx=2)
         w.grid(row=i + 1, column=5, sticky='nsew', padx=3, pady=1)
         w.ui_name, w.ui_info = '', None
-        UiTip(w, lambda w=w: ui_cooldown_tip(w.ui_name, w.ui_info) if w.ui_name else '')
+        UiTip(w, lambda w=w: (ui_cooldown_tip(w.ui_name, w.ui_info) +
+                              ('\nContando: clique para zerar.' if getattr(w, 'ui_timing', False) else ''))
+              if w.ui_name else '')
+        w.bind('<Button-1>', lambda e, w=w: self.ui_timer_clear(w.ui_name) if w.ui_name else None)
         self.ui_cool_cells.append(w)
     self.ui_cooldown_refresh()
 

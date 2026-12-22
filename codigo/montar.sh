@@ -1,3 +1,3 @@
 set -e
-cat parte1_base.py parte2_telas.py parte3_funcoes.py parte4_review.py parte6_estrategias.py parte7_shift.py parte8_licenca.py parte9_atualizacao.py parte10_som.py parte11_nave.py parte12_recarga.py parte5_instala.py > HelldiversOP_v113.py
-PYTHONPATH=lib python3.12 gerar113.py "/home/claude/hd_projeto/Helldivers OP 1.0/Helldivers OP.exe" saida/t.exe HelldiversOP_v113.py
+cat parte1_base.py parte2_telas.py parte3_funcoes.py parte4_review.py parte6_estrategias.py parte7_shift.py parte8_licenca.py parte9_atualizacao.py parte10_som.py parte11_nave.py parte12_recarga.py parte13_contador.py parte5_instala.py > HelldiversOP_v114.py
+PYTHONPATH=lib python3.12 gerar114.py "/home/claude/hd_projeto/Helldivers OP 1.0/Helldivers OP.exe" saida/t.exe HelldiversOP_v114.py

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Helldivers OP 1.13 - camada de interface e alteracoes sobre a versao 1.0.
+"""Helldivers OP 1.14 - camada de interface e alteracoes sobre a versao 1.0.
 
 Este arquivo e executado dentro do modulo original (HelldiversOP.pyw), logo antes de main().
 Ele substitui apenas metodos de apresentacao da classe App; voz, atalhos globais, captura,
 reconhecimento, execucao das sequencias e licenca continuam sendo os do programa original.
 """
 
-UI_VERSION = '1.13'
+UI_VERSION = '1.14'
 UI_DEFAULT_SIZE = (1100, 720)
 UI_MIN_SIZE = (940, 560)
 UI_OK, UI_OFF, UI_WARN, UI_ERR = '#4cc46a', '#7b828c', '#ffd02b', '#ff5d4d'
@@ -28,7 +28,8 @@ UI_OVERLAY_THEMES = {
 }
 UI_OVERLAY_LAYOUTS = ('Vertical', 'Horizontal')
 UI_OVERLAY_DEFAULT = dict(scale=100, alpha=88, theme='Padrão', title=True, icon=True,
-                          name=True, phrase=True, arrows=False, base=False, layout='Vertical', cooldown=False)
+                          name=True, phrase=True, arrows=False, base=False, extras=True, layout='Vertical',
+                          cooldown=False)
 
 
 # ---------------------------------------------------------------- componentes
