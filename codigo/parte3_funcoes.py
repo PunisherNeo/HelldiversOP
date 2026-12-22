@@ -191,7 +191,7 @@ def overlay_style(cfg):
         style['theme'] = raw['theme']
     if raw.get('layout') in UI_OVERLAY_LAYOUTS:
         style['layout'] = raw['layout']
-    for key in ('title', 'icon', 'name', 'phrase', 'arrows', 'base'):
+    for key in ('title', 'icon', 'name', 'phrase', 'arrows', 'base', 'cooldown'):
         if isinstance(raw.get(key), bool):
             style[key] = raw[key]
     if not (style['icon'] or style['name'] or style['phrase'] or style['arrows']):
@@ -230,8 +230,15 @@ def overlay_draw(app, parent, items, style):
         col = tk.Frame(row, bg=colors['row'])
         col.pack(side='left', fill='x', expand=True)
         kw = dict(bg=colors['row'], wraplength=px(118 if side else 166), justify='left', anchor='w')
+        cool = ''
+        if style.get('cooldown'):
+            info = ui_cooldown(name, ui_ship_levels(app.cfg))
+            cool = ui_cooldown_cell(info).replace(' ', '\u00a0') if info else ''  # o tempo nao quebra no meio
         if style['name']:
-            tk.Label(col, text=overlay_name(name), fg=colors['name'], font=font(8), **kw).pack(fill='x')
+            tk.Label(col, text=overlay_name(name) + ('  ·  ' + cool if cool else ''), fg=colors['name'], font=font(8),
+                     **kw).pack(fill='x')
+        elif cool:
+            tk.Label(col, text=cool, fg=colors['name'], font=font(8), **kw).pack(fill='x')
         if style['phrase']:
             tk.Label(col, text=phrase or 'Sem comando de voz', fg=GOLD if phrase else MUTED, font=font(11, 'bold'),
                      **kw).pack(fill='x')
@@ -352,7 +359,7 @@ def ui_build_overlay(self, page):
     self.label(box, 'Informações exibidas', MUTED, ('Segoe UI', 9)).pack(anchor='w', pady=(6, 1))
     row = self.ui_line(box, 0)
     for j, (key, text) in enumerate((('title', 'Título'), ('icon', 'Ícone'), ('name', 'Nome'), ('phrase', 'Comando de voz'),
-                                     ('arrows', 'Setas'), ('base', 'Linhas 1 a 3'))):
+                                     ('arrows', 'Setas'), ('base', 'Linhas 1 a 3'), ('cooldown', 'Recarga'))):
         self.ui_switch(row, text, self.ui_style[key], self.ui_overlay_changed, lock=False).grid(
             row=j // 3, column=j % 3, sticky='w', padx=(0, 12))
 
@@ -851,6 +858,9 @@ def save(self):
     if sync is not None:
         sync()
     UI_SHIFT['on'] = self.shift_send.get()
+    refresh = getattr(self, 'ui_cooldown_refresh', None)
+    if refresh is not None:
+        refresh()
     try:
         self.cfg.update(
             auto=self.auto.get(), voice=self.voice.get(),

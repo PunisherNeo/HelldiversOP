@@ -23,7 +23,7 @@ for _f in (
         ui_build_strategies, user_list, user_show, user_note, user_picture, user_values, user_changed, user_leave,
         user_select, user_new, user_arrows, user_ready, user_crop, user_check, user_from_file, user_from_clipboard,
         user_from_screen, user_folder, user_save, user_replace, user_refresh, user_delete,
-        ui_shift_changed, ui_build_ship, ui_ship_click, ui_ship_have_changed, ui_ship_refresh, ui_profile_groups,
+        ui_shift_changed, ui_cooldown_refresh, ui_cooldown_column, ui_module_effect, ui_build_ship, ui_ship_click, ui_ship_have_changed, ui_ship_refresh, ui_profile_groups,
         ui_play_sound, ui_sound_changed, ui_overlay_layout, ui_update_start, ui_update_schedule, ui_update_auto_changed, ui_update_check, ui_update_wait,
         ui_update_checked, ui_update_refresh, ui_update_button_click, ui_update_offer, ui_update_install, ui_update_launch,
         ui_focus_back, capture_screen, ui_withdraw, ui_show_root, restore_after_capture,

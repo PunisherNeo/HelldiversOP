@@ -69,10 +69,10 @@ for i in range(3,10): limpa(i)
 ok(rearm()==0 and len(a.slots)==10,'sem Águia, sem linha extra')
 def cap(ns,nomes=None,**k):
     w=tk.Toplevel(r); a.review_icons(Image.new('RGB',(400,100)),[(i*.25,0,i*.25+.2,.9) for i in range(4)],{},None,[(n,.95,.2,n) if not k.get('duvida') or j!=1 else ('',.8,.01,n) for j,n in enumerate(ns)],w); r.update(); return w
-cap([E[0],O[0],S[0],S[1]]); ok(rearm()==5 and [s['strategy'] for s in a.slots[3:7]]==[E[0],O[0],S[0],S[1]],'captura preenche e cria a linha')
-cap([E[0],E[1],E[2],S[1]]); ok(rearm()==5 and len(a.slots)==11,'múltiplas Águias, uma linha só')
+cap([E[0],O[0],S[0],S[1]]); ok(rearm()==6 and [s['strategy'] for s in a.slots[3:7]]==[E[0],O[0],S[0],S[1]],'captura preenche e cria a linha')
+cap([E[0],E[1],E[2],S[1]]); ok(rearm()==6 and len(a.slots)==11,'múltiplas Águias, uma linha só')
 cap([O[0],O[1],S[0],S[1]]); ok(rearm()==0,'captura sem Águia remove')
-pick(8,E[1]); ok(rearm()==5,'Águia manual cria'); pick(8,O[2]); ok(rearm()==0,'tirar a última remove')
+pick(8,E[1]); ok(rearm()==6,'Águia manual cria'); pick(8,O[2]); ok(rearm()==0,'tirar a última remove')
 w=cap([E[0],O[0],S[0],S[1]],duvida=1); ok(w.winfo_viewable() and a.slots[3]['strategy']==O[0],'baixa confiança pede confirmação e sugere'); 
 ok([x for x in walk(w) if isinstance(x,m.StrategyPicker)][1].var.get()==O[0],'sugestão da mais parecida preservada'); w.destroy(); a.capture_busy=False
 a.auto_confirm.set(False); a.ui_auto_confirm(); w=cap([E[0],O[0],S[0],S[1]]); ok(w.winfo_viewable(),'confirmação automática desligada: pede clique'); w.destroy(); a.auto_confirm.set(True); a.ui_auto_confirm()
@@ -85,7 +85,7 @@ ok(a.slots[9]['code']=='ULD' and a.rows[9][1].get()==P0,'estratégia personaliza
 m.down=lambda k:k==18; a.capture_hot(ev('q',81),9); ok((a.slots[9]['mod'],a.slots[9]['key'])==(1,81) and a.rows[9][0].get()=='Alt+Q','atalho editado: Alt+Q')
 m.down=lambda k:False
 a.show_ms.set(False); a.ui_ms_changed(); r.update(); ok(len(a.ui_grid.grid_slaves(column=4))==0 and a.slots[3]['interval']==120,'coluna ms oculta, valor mantido')
-pick(5,E[0]); ok(rearm()==4,'linha 11 respeita a coluna oculta'); a.show_ms.set(True); a.ui_ms_changed(); r.update(); ok(rearm()==5 and len(a.ui_grid.grid_slaves(column=4))==12,'coluna ms volta completa')
+pick(5,E[0]); ok(rearm()==5,'linha 11 respeita a coluna oculta'); a.show_ms.set(True); a.ui_ms_changed(); r.update(); ok(rearm()==6 and len(a.ui_grid.grid_slaves(column=4))==12,'coluna ms volta completa')
 a.default_interval.set('70'); a.ui_default_interval(); ok(a.slots[0]['interval']==70 and a.slots[3]['interval']==120,'intervalo padrão: só mudam as linhas no padrão')
 
 print('VOZ, ATALHOS E TROCA DE ABAS')
@@ -146,7 +146,7 @@ a.show_page('ops'); ok(list(a.cfg['profiles'])==['Configuração padrão'],'conf
 base=copy.deepcopy(a.slots[:10]); mic=a.cfg['mic_device']; a.ui_ask_name=lambda t,v='':NOME; NOME='Automatons — Solo'; a.profile_new(); ok(a.cfg['profile']==NOME,'criar')
 for j in range(3,10): limpa(j)
 pick(3,S[5]); a.rows[3][3].set('trovão'); a.rows[3][4].set('200'); a.conf.set('60'); a.save(); ok(a.profile_dirty() and rearm()==0,'alteração marca como não salvo')
-ANS.append(None); a.profile_pick('Configuração padrão'); ok(a.cfg['profile']==NOME and a.slots[3]['strategy']==S[5],'cancelar a troca'); ANS.append(True); a.profile_pick('Configuração padrão'); r.update(); ok(a.slots[:10]==base and rearm()==5,'troca restaura tudo e recria o rearmar')
+ANS.append(None); a.profile_pick('Configuração padrão'); ok(a.cfg['profile']==NOME and a.slots[3]['strategy']==S[5],'cancelar a troca'); ANS.append(True); a.profile_pick('Configuração padrão'); r.update(); ok(a.slots[:10]==base and rearm()==6,'troca restaura tudo e recria o rearmar')
 ok(a.conf.get()=='60' and a.cfg['mic_device']==mic,'opções globais não mudam com o perfil'); a.profile_pick('Automatons — Solo'); ok(a.rows[3][3].get()=='trovão' and a.slots[3]['interval']==200 and a.rows[3][4].get()=='200' and rearm()==0,'carregar o outro')
 NOME='Cópia'; a.profile_duplicate(); ok(a.cfg['profile']=='Cópia' and len(a.cfg['profiles'])==3,'duplicar'); NOME='Farm de amostras'; a.profile_rename(); ok(list(a.cfg['profiles'])==['Configuração padrão','Automatons — Solo','Farm de amostras'],'renomear'); ANS.append(False); a.profile_delete(); ok(len(a.cfg['profiles'])==3,'excluir pede confirmação'); ANS.append(True); a.profile_delete(); ok(len(a.cfg['profiles'])==2 and a.cfg['profile']=='Configuração padrão','excluir'); pausa(r,.3)
 a.switch(); pausa(r,.2); a.profile_pick('Automatons — Solo'); ok(a.cfg['profile']=='Configuração padrão','não troca com os atalhos ativos'); a.switch()

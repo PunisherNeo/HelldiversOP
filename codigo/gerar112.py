@@ -6,7 +6,7 @@ base=len(d)-plen; toc=d[base+toff:base+toff+tlen]
 ents=[];p=0
 while p<tlen:
     n,pos,cl,ul,fl,tc=struct.unpack('!IIIIBc',toc[p:p+18]); ents.append([pos,cl,ul,fl,tc,toc[p+18:p+n]]); p+=n
-camada=compile(open(alt,encoding='utf-8').read(),'HelldiversOP_v111.py','exec',dont_inherit=True)
+camada=compile(open(alt,encoding='utf-8').read(),'HelldiversOP_v112.py','exec',dont_inherit=True)
 def injetar(co):
     # if __name__ == '__main__':  exec(camada, globals());  sys.exit(main())
     import bytecode as B
@@ -22,7 +22,7 @@ def versao(co,fn=''):
     cs=[]
     for k in co.co_consts:
         if isinstance(k,types.CodeType) and k.co_name in alvo: k=versao(k)
-        elif isinstance(k,str) and len(k)<400 and ('Helldivers OP' in k or 'Captura 1.0' in k or 'V1.0' in k) and '1.0' in k: k=k.replace('1.0','1.11'); N[0]+=1
+        elif isinstance(k,str) and len(k)<400 and ('Helldivers OP' in k or 'Captura 1.0' in k or 'V1.0' in k) and '1.0' in k: k=k.replace('1.0','1.12'); N[0]+=1
         cs.append(k)
     return co.replace(co_consts=tuple(cs))
 body=b'';newents=[]

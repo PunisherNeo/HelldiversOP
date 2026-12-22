@@ -336,8 +336,8 @@ def ui_build_ops(self, page):
     self.ui_grid = grid = self.ui_table.body
     grid.configure(padx=8, pady=3)
     heads = []
-    for j, (title, weight, size) in enumerate((('ATALHO', 0, 104), ('ESTRATÉGIA', 6, 300), ('SEQUÊNCIA', 1, 168),
-                                               ('COMANDO DE VOZ', 2, 150), ('ms', 0, 62))):
+    for j, (title, weight, size) in enumerate((('ATALHO', 0, 104), ('ESTRATÉGIA', 6, 300), ('SEQUÊNCIA', 0, 168),
+                                               ('VOZ', 1, 96), ('ms', 0, 62))):
         grid.columnconfigure(j, weight=weight, minsize=size)
         w = self.label(grid, title, MUTED, ('Segoe UI', 8, 'bold'))
         w.grid(row=0, column=j, sticky='w', padx=5, pady=(1, 2))
@@ -355,6 +355,7 @@ def ui_build_ops(self, page):
         h = self.entry(grid, hv, INK, True)
         seq = self.entry(grid, sv, GOLD, True)
         p = self.entry(grid, pv, INK)
+        p.configure(width=10)  # a coluna cresce com a janela; assim sobra espaco para o nome da estrategia
         combo = StrategyPicker(grid, self, nv, names, lambda i=i: self.choose(i))
         combo.configure(padx=4, pady=0)
         self.ui_pickers.append(combo)
@@ -380,6 +381,7 @@ def ui_build_ops(self, page):
         self.rows.append((hv, nv, sv, pv, iv))
         self.fields.extend([(h, 'readonly'), (combo, 'readonly'), (seq, 'readonly'), (p, 'normal'), (interval, 'normal')])
     self.add_rearm_row(grid)
+    self.ui_cooldown_column(grid)
     self.ui_table.canvas.bind('<Configure>', lambda e: self.ui_fit(), add='+')
     self.ui_ms_changed(save=False)
 
