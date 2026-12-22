@@ -15,7 +15,12 @@ print('ENVIO')
 def envia(slot,cancelar=False):
     ev=threading.Event(); R=[]
     if cancelar: ev.set()
-    m.execute(dict(slot,interval=1),True,ev,R.append,0); return R
+    m.execute(dict(slot,interval=1),True,ev,R.append,0)
+    if 'a' in globals():  # pula a fase de chegada (testada em chegada.py) para conferir a recarga
+        a.ui_timer_tick() if 0 else a.ui_timer_step()
+        for t_ in a.ui_timers.values():
+            if t_['kind']=='cool' and t_['start']>time.monotonic(): t_['start']=time.monotonic(); t_['end']=t_['start']+t_['total']
+    return R
 s=dict(index=3,strategy='Suporte | MG-43 Metralhadora',code='DLDUUR',mod=2,key=52)
 R=envia(s); ok(any('enviada' in x for x in R) and m.UI_DONE.get_nowait()==(3,'Suporte | MG-43 Metralhadora'),'sequência completa avisa a tela')
 R=envia(s,True); ok(m.UI_DONE.empty(),'sequência cancelada não conta')

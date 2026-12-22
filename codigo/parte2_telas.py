@@ -75,6 +75,10 @@ def app_init(self, root):
     self.capture_volume = tk.IntVar(root, ui_number(get('capture_volume', 80), 5, 100, 80))
     self.ready_sound = tk.BooleanVar(root, bool(get('ready_sound', True)))
     self.ready_volume = tk.IntVar(root, ui_number(get('ready_volume', 80), 5, 100, 80))
+    self.throw_seconds = tk.IntVar(root, ui_number(get('throw_seconds', 2), 0, 20, 2))
+    self.reset_voice_enabled = tk.BooleanVar(root, bool(get('reset_voice_enabled', True)))
+    self.reset_phrase = tk.StringVar(root, str(get('reset_voice_phrase', DEFAULT_RESET_VOICE)))
+    UI_RESET.update(on=self.reset_voice_enabled.get(), phrase=self.reset_phrase.get())
     self.shift_send = tk.BooleanVar(root, bool(get('shift_send', True)))
     self.update_auto = tk.BooleanVar(root, bool(get('update_auto', True)))
     UI_SHIFT['on'] = self.shift_send.get()
@@ -579,6 +583,7 @@ def ui_build_config(self, page):
                        'Desligado: espera você soltar o Shift por até 4 segundos e depois desiste.\n'
                        'Pode ser mudado com os atalhos ativos. Ctrl, Alt e Windows sempre precisam estar soltos.').pack(anchor='w')
 
+    self.ui_build_timer_settings(cards)
     box = cards.card('INTERFACE')
     self.ui_switch(box, 'Exibir a coluna ms na tabela', self.show_ms, self.ui_ms_changed, lock=False,
                    tip='Oculta, os intervalos de cada linha continuam valendo.').pack(anchor='w')
