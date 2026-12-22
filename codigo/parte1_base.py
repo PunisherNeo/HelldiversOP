@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Helldivers OP 1.10 - camada de interface e alteracoes sobre a versao 1.0.
+"""Helldivers OP 1.11 - camada de interface e alteracoes sobre a versao 1.0.
 
 Este arquivo e executado dentro do modulo original (HelldiversOP.pyw), logo antes de main().
 Ele substitui apenas metodos de apresentacao da classe App; voz, atalhos globais, captura,
 reconhecimento, execucao das sequencias e licenca continuam sendo os do programa original.
 """
 
-UI_VERSION = '1.10'
+UI_VERSION = '1.11'
 UI_DEFAULT_SIZE = (1100, 720)
 UI_MIN_SIZE = (940, 560)
 UI_OK, UI_OFF, UI_WARN, UI_ERR = '#4cc46a', '#7b828c', '#ffd02b', '#ff5d4d'
@@ -15,7 +15,8 @@ UI_PAGES = (
     ('voz', 'Voz'),
     ('overlay', 'Overlay'),
     ('estrategias', 'Estratégias'),
-    ('acoes', 'Ações personalizadas'),
+    ('nave', 'Nave'),
+    ('acoes', 'Ações'),
     ('config', 'Configurações'),
 )
 UI_REARM = 'Geral | Rearmamento da Águia'
@@ -233,6 +234,9 @@ def ui_tab_icon(root, name, color):
         d.rounded_rectangle((6, 6, 66, 66), radius=8, outline=color, width=6)
         d.rectangle((33, 20, 39, 52), fill=color)
         d.rectangle((20, 33, 52, 39), fill=color)
+    elif name == 'nave':
+        d.polygon([(36, 2), (50, 40), (66, 58), (66, 66), (44, 58), (28, 58), (6, 66), (6, 58), (22, 40)], fill=color)
+        d.rectangle((30, 58, 42, 70), fill=color)
     elif name == 'acoes':
         d.polygon([(42, 2), (14, 40), (32, 40), (26, 70), (58, 28), (38, 28)], fill=color)
     else:
@@ -345,6 +349,8 @@ def show_page(self, name):
         line.configure(bg=GOLD if chosen else BG)
     if name == 'overlay':
         self.ui_overlay_preview()
+    elif name == 'nave':
+        self.ui_ship_refresh()
 
 
 def ui_wheel(self, event):

@@ -113,6 +113,7 @@ def app_init(self, root):
     self.ui_build_voice(self.ui_frames['voz'])
     self.ui_build_overlay(self.ui_frames['overlay'])
     self.ui_build_strategies(self.ui_frames['estrategias'])
+    self.ui_build_ship(self.ui_frames['nave'])
     self.ui_build_actions(self.ui_frames['acoes'])
     self.ui_build_config(self.ui_frames['config'])
     self.show_page('ops')

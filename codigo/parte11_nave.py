@@ -1,0 +1,250 @@
+
+
+# ---------------------------------------------------------------- aba Nave: modulos da Super Destroyer
+# Lista de helldivers.wiki.gg/wiki/Ship_Modules (6 secoes x 5 niveis, sem mudancas desde julho de 2024).
+# Nomes em portugues traduzidos por nos, para conferir com o jogo; o nome em ingles fica na dica.
+# O jogo nao informa o que o jogador ja comprou: o nivel de cada secao e marcado a mao e salvo na configuracao.
+# 'cats' liga o modulo as categorias de estrategia que ele melhora, para destacar o que serve ao perfil atual.
+
+UI_SHIP_COSTS = ('Comum', 'Rara', 'Super', 'Requisição')
+UI_SHIP = (
+    ('admin', 'Centro de Administração Patriótica', (
+        ('Licença de Acesso a Doações', 'Donation Access License', (60, 0, 0, 0),
+         'Armas de suporte chegam com o máximo de pentes.', ('Suporte',)),
+        ('Processo de Requisição Simplificado', 'Streamlined Request Process', (80, 40, 0, 0),
+         'Recarga das armas de suporte −10%.', ('Suporte',)),
+        ('Carrinhos de Mão', 'Hand Carts', (80, 60, 5, 0),
+         'Recarga das mochilas −10%.', ('Mochila',)),
+        ('Metodologia de Embalagem Superior', 'Superior Packing Methodology', (150, 150, 15, 20000),
+         'A caixa de reabastecimento enche os pentes da arma de suporte.', ('Suporte',)),
+        ('Sistema de Gestão de Pagamentos', 'Payroll Management System', (200, 200, 20, 30000),
+         'Recarregar a arma de suporte fica 10% mais rápido.', ('Suporte',)),
+    )),
+    ('orbital', 'Canhões Orbitais', (
+        ('Estilhaços Explosivos', 'Exploding Shrapnel', (100, 0, 0, 0),
+         'Explosões orbitais perdem menos dano com a distância.', ('Orbital',)),
+        ('Mais Canhões', 'More Guns', (80, 60, 0, 0),
+         'Bombardeios orbitais disparam uma salva a mais.', ('Orbital',)),
+        ('Carregamento em Gravidade Zero', 'Zero-G Breech Loading', (80, 80, 10, 0),
+         'Recarga dos orbitais −10%.', ('Orbital',)),
+        ('Monitoramento Atmosférico', 'Atmospheric Monitoring', (200, 150, 15, 25000),
+         'Dispersão do bombardeio de alto explosivo −15%.', ('Orbital',)),
+        ('Explosivos de Alta Densidade', 'High-Density Explosives', (250, 200, 20, 35000),
+         'Raio das explosões orbitais +10%.', ('Orbital',)),
+    )),
+    ('hangar', 'Hangar', (
+        ('Cabine com Ventilação Líquida', 'Liquid-Ventilated Cockpit', (80, 0, 0, 0),
+         'Recarga das Águias −50%.', ('Águia',)),
+        ('Adicional de Risco da Equipe de Pista', 'Pit Crew Hazard Pay', (80, 40, 0, 0),
+         'Tempo do Rearmar Águia −20%.', ('Águia',)),
+        ('Compartimento de Armas Ampliado', 'Expanded Weapons Bay', (80, 80, 10, 0),
+         '+1 uso de cada Águia por rearme.', ('Águia',)),
+        ('Compartimento de Armas XXL', 'XXL Weapons Bay', (150, 150, 15, 25000),
+         'Águias de várias bombas soltam uma bomba a mais.', ('Águia',)),
+        ('Treinamento Avançado da Tripulação', 'Advanced Crew Training', (200, 250, 25, 30000),
+         'Rearmar Águia 10% mais rápido se ainda sobrar uso.', ('Águia',)),
+    )),
+    ('ponte', 'Ponte de Comando', (
+        ('Atualização do Software de Mira', 'Targeting Software Upgrade', (60, 0, 0, 0),
+         'Orbitais chegam 1 segundo mais rápido.', ('Orbital',)),
+        ('Radar Nuclear', 'Nuclear Radar', (80, 40, 0, 0),
+         'Alcance dos inimigos no minimapa +50%.', ()),
+        ('Direção Hidráulica', 'Power Steering', (80, 80, 10, 0),
+         'Hellpod mais fácil de guiar na descida.', ()),
+        ('Combustão Aprimorada', 'Enhanced Combustion', (200, 150, 15, 25000),
+         'Dano de fogo das estratégias +25%.', ()),
+        ('Reforço Moral', 'Morale Augmentation', (250, 200, 20, 35000),
+         'Recarga de todas as estratégias −5%.', ('*',)),
+    )),
+    ('engenharia', 'Baia de Engenharia', (
+        ('Suplementação Sintética', 'Synthetic Supplementation', (60, 10, 0, 0),
+         'Recarga de sentinelas, posicionamentos e reabastecimento −10%.', ('Sentinela', 'Defesa')),
+        ('Construção Avançada', 'Advanced Construction', (80, 60, 5, 0),
+         'Vida das sentinelas +50%.', ('Sentinela',)),
+        ('Sistema de Lançamento Rápido', 'Rapid Launch System', (80, 80, 10, 0),
+         'Posicionamentos descem na hora.', ('Defesa',)),
+        ('Expansão de Circuito', 'Circuit Expansion', (200, 150, 20, 20000),
+         'Raios elétricos pulam para um inimigo a mais.', ()),
+        ('Processo de Lançamento Simplificado', 'Streamlined Launch Process', (250, 200, 25, 30000),
+         'Armas de suporte descem na hora.', ('Suporte',)),
+    )),
+    ('robotica', 'Oficina de Robótica', (
+        ('Rastreamento Dinâmico', 'Dynamic Tracking', (60, 20, 0, 0),
+         'Sentinelas descem na hora.', ('Sentinela',)),
+        ('Gel de Absorção de Impacto', 'Shock Absorption Gel', (80, 40, 5, 0),
+         'Munição das sentinelas +50%.', ('Sentinela',)),
+        ('Lubrificante de Alta Qualidade', 'High-Quality Lubricant', (80, 80, 10, 0),
+         'Sentinelas giram mais rápido para novos alvos.', ('Sentinela',)),
+        ('Absorção de Explosões', 'Blast Absorption', (150, 150, 20, 25000),
+         'Sentinelas sofrem 50% menos dano de explosão.', ('Sentinela',)),
+        ('Compatibilidade Multiplataforma', 'Cross-Platform Compatibility', (250, 200, 30, 35000),
+         'Sentinelas de morteiro priorizam alvos marcados.', ('Sentinela',)),
+    )),
+)
+UI_SHIP_TOTAL = sum(len(mods) for _, _, mods in UI_SHIP)
+
+
+def ui_money(n):
+    return '{:,}'.format(int(n)).replace(',', '.')
+
+
+def ui_cost_text(cost):
+    return '  ·  '.join('%s %s' % (name, ui_money(v)) for name, v in zip(UI_SHIP_COSTS, cost) if v)
+
+
+def ui_ship_levels(cfg):
+    raw = cfg.get('ship_levels')
+    raw = raw if isinstance(raw, dict) else {}
+    return {key: ui_number(raw.get(key, 0), 0, len(mods), 0) for key, _, mods in UI_SHIP}
+
+
+def ui_ship_have(cfg):
+    raw = cfg.get('ship_have')
+    raw = raw if isinstance(raw, list) and len(raw) == 4 else [0, 0, 0, 0]
+    return [ui_number(v, 0, 9999999, 0) for v in raw]
+
+
+def ui_ship_missing(levels):
+    """Quanto falta de cada moeda para comprar tudo o que ainda nao foi marcado."""
+    total = [0, 0, 0, 0]
+    for key, _, mods in UI_SHIP:
+        for name, english, cost, effect, cats in mods[levels[key]:]:
+            total = [a + b for a, b in zip(total, cost)]
+    return total
+
+
+def ui_profile_groups(self):
+    """Categorias das estrategias nas linhas 4 a 10 (o que muda de partida para partida)."""
+    return {s['strategy'].split(' | ', 1)[0] for s in self.slots[3:10] if s.get('code') and ' | ' in s.get('strategy', '')}
+
+
+def ui_build_ship(self, page):
+    top = tk.Frame(page, bg=PANEL, padx=12, pady=7, highlightthickness=1, highlightbackground=EDGE)
+    top.pack(fill='x', pady=(0, 6))
+    tk.Frame(top, bg=GOLD, width=3).pack(side='left', fill='y', padx=(0, 9))
+    titles = tk.Frame(top, bg=PANEL)
+    titles.pack(side='left', anchor='n')
+    head = tk.Frame(titles, bg=PANEL)
+    head.pack(anchor='w')
+    self.label(head, 'Módulos da nave', INK, ('Segoe UI', 12, 'bold')).pack(side='left')
+    self.ui_info(head, 'Marque os módulos que você já comprou na Super Destroyer. Clique num nível para marcar até ele; '
+                       'clique de novo para desmarcar. O jogo não informa isso ao programa, então a marcação é manual.\n'
+                       'Estrela: o módulo melhora estratégias que estão nas linhas 4 a 10 do perfil atual.').pack(side='left', padx=6)
+    self.ui_ship_count = self.label(titles, '', MUTED, ('Segoe UI', 9))
+    self.ui_ship_count.pack(anchor='w')
+    self.ui_ship_bar = ttk.Progressbar(titles, length=210, mode='determinate', maximum=UI_SHIP_TOTAL)
+    self.ui_ship_bar.pack(anchor='w', pady=(3, 0))
+
+    have = tk.Frame(top, bg=PANEL)
+    have.pack(side='right', anchor='n')
+    row = tk.Frame(have, bg=PANEL)
+    row.pack(anchor='e')
+    self.label(row, 'Tenho agora', MUTED, ('Segoe UI', 9, 'bold')).pack(side='left', padx=(0, 4))
+    self.ui_info(row, 'Opcional. Preencha o que você tem para ver em verde os próximos módulos que já dá para comprar.').pack(side='left')
+    grid = tk.Frame(have, bg=PANEL)
+    grid.pack(anchor='e', pady=(2, 0))
+    saved = ui_ship_have(self.cfg)
+    self.ui_ship_have = []
+    for i, name in enumerate(UI_SHIP_COSTS):
+        var = tk.IntVar(self.root, saved[i])
+        self.ui_ship_have.append(var)
+        self.label(grid, name, MUTED, ('Segoe UI', 8)).grid(row=0, column=i, sticky='w', padx=3)
+        self.ui_spin(grid, var, 0, 9999999, 10 if i < 3 else 1000, self.ui_ship_have_changed,
+                     width=7 if i == 3 else 5, lock=False).grid(row=1, column=i, padx=3)
+    self.ui_ship_missing = self.label(have, '', MUTED, ('Segoe UI', 8))
+    self.ui_ship_missing.pack(anchor='e', pady=(3, 0))
+
+    scroll = UiScroll(page, BG)
+    scroll.pack(fill='both', expand=True)
+    self.ui_ship_scroll = scroll
+    cards = UiCards(scroll.body, self, split=760)
+    cards.pack(fill='both', expand=True)
+    self.ui_ship_rows = {}
+    self.ui_ship_heads = {}
+    for n, (key, title, mods) in enumerate(UI_SHIP):
+        box = cards.card(title.upper(), 'left' if n % 2 == 0 else 'right')
+        state = self.label(box.winfo_children()[0], '', MUTED, ('Segoe UI', 9))
+        state.pack(side='right')
+        self.ui_ship_heads[key] = state
+        rows = []
+        for level, (name, english, cost, effect, cats) in enumerate(mods, 1):
+            line = tk.Frame(box, bg=PANEL, cursor='hand2', padx=4, pady=3)
+            line.pack(fill='x', pady=1)
+            mark = tk.Label(line, text='', bg=PANEL, font=('Segoe UI', 11, 'bold'), width=2, cursor='hand2')
+            mark.pack(side='left', anchor='n')
+            text = tk.Frame(line, bg=PANEL, cursor='hand2')
+            text.pack(side='left', fill='x', expand=True)
+            first = tk.Frame(text, bg=PANEL, cursor='hand2')
+            first.pack(fill='x')
+            title_w = tk.Label(first, text='%d. %s' % (level, name), bg=PANEL, font=('Segoe UI', 9, 'bold'),
+                               anchor='w', cursor='hand2')
+            title_w.pack(side='left')
+            star = tk.Label(first, text='', bg=PANEL, fg=GOLD, font=('Segoe UI', 9, 'bold'), cursor='hand2')
+            star.pack(side='left', padx=(4, 0))
+            effect_w = tk.Label(text, text=effect, bg=PANEL, fg=MUTED, font=('Segoe UI', 8), anchor='w', justify='left',
+                                wraplength=330, cursor='hand2')
+            effect_w.pack(fill='x')
+            cost_w = tk.Label(text, text=ui_cost_text(cost), bg=PANEL, font=('Segoe UI', 8), anchor='w', cursor='hand2')
+            cost_w.pack(fill='x')
+            widgets = (line, mark, text, first, title_w, star, effect_w, cost_w)
+            for w in widgets:
+                w.bind('<Button-1>', lambda e, k=key, lv=level: self.ui_ship_click(k, lv))
+            UiTip(line, 'No jogo, em inglês: %s' % english)
+            rows.append(dict(widgets=widgets, mark=mark, title=title_w, star=star, cost=cost_w, data=(cost, cats)))
+        self.ui_ship_rows[key] = rows
+    self.ui_ship_refresh()
+
+
+def ui_ship_click(self, key, level):
+    levels = ui_ship_levels(self.cfg)
+    levels[key] = level - 1 if levels[key] >= level else level  # em ordem, como no jogo
+    self.cfg['ship_levels'] = levels
+    self.save()
+    self.ui_ship_refresh()
+
+
+def ui_ship_have_changed(self):
+    values = []
+    for var in self.ui_ship_have:
+        try:
+            values.append(ui_number(var.get(), 0, 9999999, 0))
+        except tk.TclError:
+            values.append(0)
+    self.cfg['ship_have'] = values
+    self.save()
+    self.ui_ship_refresh()
+
+
+def ui_ship_refresh(self):
+    if not getattr(self, 'ui_ship_rows', None):
+        return
+    levels = ui_ship_levels(self.cfg)
+    have = ui_ship_have(self.cfg)
+    planning = any(have)
+    groups = self.ui_profile_groups()
+    done = sum(levels.values())
+    self.ui_ship_count.configure(text='%d de %d módulos comprados' % (done, UI_SHIP_TOTAL))
+    self.ui_ship_bar['value'] = done
+    missing = ui_ship_missing(levels)
+    self.ui_ship_missing.configure(text=('Falta para completar: ' + ui_cost_text(missing)) if any(missing)
+                                   else 'Nave completa: todos os módulos comprados.')
+    for key, title, mods in UI_SHIP:
+        level = levels[key]
+        useful = False
+        for n, row in enumerate(self.ui_ship_rows[key], 1):
+            cost, cats = row['data']
+            owned, following = n <= level, n == level + 1
+            fits = '*' in cats or bool(groups & set(cats))
+            useful = useful or (fits and not owned)
+            affordable = following and planning and all(h >= c for h, c in zip(have, cost))
+            bg = '#1c2a1f' if affordable else ('#2a2516' if following else PANEL)
+            for w in row['widgets']:
+                w.configure(bg=bg)
+            row['mark'].configure(text='✔' if owned else ('➜' if following else '·'),
+                                  fg=UI_OK if owned else (GOLD if following else UI_OFF))
+            row['title'].configure(fg=INK if owned or following else '#a7adb5')
+            row['star'].configure(text='★ perfil' if fits else '')
+            row['cost'].configure(text=('Comprado' if owned else ui_cost_text(cost) + ('   ✓ dá para comprar' if affordable else '')),
+                                  fg=UI_OK if owned or affordable else ('#c9b46a' if following else '#7f868f'))
+        self.ui_ship_heads[key].configure(text=('%d/5' % level) + ('  ★' if useful else ''),
+                                          fg=UI_OK if level == len(mods) else (GOLD if useful else MUTED))

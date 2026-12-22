@@ -40,7 +40,7 @@ def walk(w):
 
 print('INTERFACE')
 ok(a.ui_page=='ops','abre em Operações')
-ok([w.cget('text') for w in walk(a.ui_tabs['acoes'][0]) if isinstance(w,tk.Label) and w.cget('text')]==['Ações personalizadas'],'cinco abas com ícone e texto')
+ok([w.cget('text') for w in walk(a.ui_tabs['acoes'][0]) if isinstance(w,tk.Label) and w.cget('text')]==['Ações'],'abas com ícone e texto')
 for W,H in((1000,650),(a.root.minsize()[0],560),(1280,720),(1600,900)):
     r.geometry(f'{W}x{H}+0+0'); pausa(r,.25)
     for k,_ in m.UI_PAGES:
