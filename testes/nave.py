@@ -30,7 +30,7 @@ a.rows[3][1].set('Águia | Metralhamento da Águia'); a.choose(3); a.rows[4][1].
 a.show_page('ops'); a.show_page('nave'); pausa(r,.2)
 st=lambda k:[x['star'].cget('text')!='' for x in R[k]]
 ok(all(st('hangar')) and all(st('robotica')) and not any(st('orbital')),'Águia e Sentinela no perfil: estrelas no Hangar e na Robótica, não nos Orbitais')
-ok(st('engenharia')==[True,True,False,False,False] and st('ponte')==[False,False,False,False,True],'Engenharia só nos níveis de sentinela; Reforço Moral vale para todos')
+ok(st('engenharia')==[True,True,False,False,False] and st('ponte')==[False,False,False,False,True],'Engenharia só nos níveis de sentinela; Estímulo de Moral vale para todos')
 ok('★' in a.ui_ship_heads['hangar'].cget('text') and '★' not in a.ui_ship_heads['orbital'].cget('text'),'cabeçalho da seção marca o que serve ao perfil')
 a.ui_ship_click('ponte',5); 
 m2=abrir(EXE,cfg); ok(m.ui_ship_levels(m2.load_config())=={'admin':2,'orbital':5,'hangar':0,'ponte':5,'engenharia':0,'robotica':0},'ao reabrir, continua tudo marcado')

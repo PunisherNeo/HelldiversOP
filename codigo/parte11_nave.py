@@ -2,20 +2,20 @@
 
 # ---------------------------------------------------------------- aba Nave: modulos da Super Destroyer
 # Lista de helldivers.wiki.gg/wiki/Ship_Modules (6 secoes x 5 niveis, sem mudancas desde julho de 2024).
-# Nomes em portugues traduzidos por nos, para conferir com o jogo; o nome em ingles fica na dica.
+# Nomes em portugues como aparecem no jogo (conferidos pelo usuario em dezembro de 2026); o nome em ingles fica na dica.
 # O jogo nao informa o que o jogador ja comprou: o nivel de cada secao e marcado a mao e salvo na configuracao.
 # 'cats' liga o modulo as categorias de estrategia que ele melhora, para destacar o que serve ao perfil atual.
 
 UI_SHIP_COSTS = ('Comum', 'Rara', 'Super', 'Requisição')
 UI_SHIP = (
-    ('admin', 'Centro de Administração Patriótica', (
+    ('admin', 'Centro Administrativo Patriótico', (
         ('Licença de Acesso a Doações', 'Donation Access License', (60, 0, 0, 0),
          'Armas de suporte chegam com o máximo de pentes.', ('Suporte',)),
-        ('Processo de Requisição Simplificado', 'Streamlined Request Process', (80, 40, 0, 0),
+        ('Sistematização Salvatempo', 'Streamlined Request Process', (80, 40, 0, 0),
          'Recarga das armas de suporte −10%.', ('Suporte',)),
         ('Carrinhos de Mão', 'Hand Carts', (80, 60, 5, 0),
          'Recarga das mochilas −10%.', ('Mochila',)),
-        ('Metodologia de Embalagem Superior', 'Superior Packing Methodology', (150, 150, 15, 20000),
+        ('Metodologia de Acondicionamento Superior', 'Superior Packing Methodology', (150, 150, 15, 20000),
          'A caixa de reabastecimento enche os pentes da arma de suporte.', ('Suporte',)),
         ('Sistema de Gestão de Pagamentos', 'Payroll Management System', (200, 200, 20, 30000),
          'Recarregar a arma de suporte fica 10% mais rápido.', ('Suporte',)),
@@ -23,9 +23,9 @@ UI_SHIP = (
     ('orbital', 'Canhões Orbitais', (
         ('Estilhaços Explosivos', 'Exploding Shrapnel', (100, 0, 0, 0),
          'Explosões orbitais perdem menos dano com a distância.', ('Orbital',)),
-        ('Mais Canhões', 'More Guns', (80, 60, 0, 0),
+        ('Mais Armas', 'More Guns', (80, 60, 0, 0),
          'Bombardeios orbitais disparam uma salva a mais.', ('Orbital',)),
-        ('Carregamento em Gravidade Zero', 'Zero-G Breech Loading', (80, 80, 10, 0),
+        ('Carregamento pela Culatra a Zero G', 'Zero-G Breech Loading', (80, 80, 10, 0),
          'Recarga dos orbitais −10%.', ('Orbital',)),
         ('Monitoramento Atmosférico', 'Atmospheric Monitoring', (200, 150, 15, 25000),
          'Dispersão do bombardeio de alto explosivo −15%.', ('Orbital',)),
@@ -35,47 +35,47 @@ UI_SHIP = (
     ('hangar', 'Hangar', (
         ('Cabine com Ventilação Líquida', 'Liquid-Ventilated Cockpit', (80, 0, 0, 0),
          'Recarga das Águias −50%.', ('Águia',)),
-        ('Adicional de Risco da Equipe de Pista', 'Pit Crew Hazard Pay', (80, 40, 0, 0),
+        ('Adicional de Periculosidade para Mecânico', 'Pit Crew Hazard Pay', (80, 40, 0, 0),
          'Tempo do Rearmar Águia −20%.', ('Águia',)),
-        ('Compartimento de Armas Ampliado', 'Expanded Weapons Bay', (80, 80, 10, 0),
+        ('Compartimento de Armas Expandido', 'Expanded Weapons Bay', (80, 80, 10, 0),
          '+1 uso de cada Águia por rearme.', ('Águia',)),
-        ('Compartimento de Armas XXL', 'XXL Weapons Bay', (150, 150, 15, 25000),
+        ('Compartimento de Armas XGG', 'XXL Weapons Bay', (150, 150, 15, 25000),
          'Águias de várias bombas soltam uma bomba a mais.', ('Águia',)),
         ('Treinamento Avançado da Tripulação', 'Advanced Crew Training', (200, 250, 25, 30000),
          'Rearmar Águia 10% mais rápido se ainda sobrar uso.', ('Águia',)),
     )),
-    ('ponte', 'Ponte de Comando', (
-        ('Atualização do Software de Mira', 'Targeting Software Upgrade', (60, 0, 0, 0),
+    ('ponte', 'Ponte', (
+        ('Atualização do Software de Direcionamento', 'Targeting Software Upgrade', (60, 0, 0, 0),
          'Orbitais chegam 1 segundo mais rápido.', ('Orbital',)),
         ('Radar Nuclear', 'Nuclear Radar', (80, 40, 0, 0),
          'Alcance dos inimigos no minimapa +50%.', ()),
-        ('Direção Hidráulica', 'Power Steering', (80, 80, 10, 0),
+        ('Direção Assistida', 'Power Steering', (80, 80, 10, 0),
          'Hellpod mais fácil de guiar na descida.', ()),
-        ('Combustão Aprimorada', 'Enhanced Combustion', (200, 150, 15, 25000),
+        ('Combustão Intensificada', 'Enhanced Combustion', (200, 150, 15, 25000),
          'Dano de fogo das estratégias +25%.', ()),
-        ('Reforço Moral', 'Morale Augmentation', (250, 200, 20, 35000),
+        ('Estímulo de Moral', 'Morale Augmentation', (250, 200, 20, 35000),
          'Recarga de todas as estratégias −5%.', ('*',)),
     )),
-    ('engenharia', 'Baia de Engenharia', (
+    ('engenharia', 'Polo de Engenharia', (
         ('Suplementação Sintética', 'Synthetic Supplementation', (60, 10, 0, 0),
          'Recarga de sentinelas, posicionamentos e reabastecimento −10%.', ('Sentinela', 'Defesa')),
         ('Construção Avançada', 'Advanced Construction', (80, 60, 5, 0),
          'Vida das sentinelas +50%.', ('Sentinela',)),
         ('Sistema de Lançamento Rápido', 'Rapid Launch System', (80, 80, 10, 0),
          'Posicionamentos descem na hora.', ('Defesa',)),
-        ('Expansão de Circuito', 'Circuit Expansion', (200, 150, 20, 20000),
+        ('Expansão de Circuitos', 'Circuit Expansion', (200, 150, 20, 20000),
          'Raios elétricos pulam para um inimigo a mais.', ()),
-        ('Processo de Lançamento Simplificado', 'Streamlined Launch Process', (250, 200, 25, 30000),
+        ('Processos de Lançamentos Otimizados', 'Streamlined Launch Process', (250, 200, 25, 30000),
          'Armas de suporte descem na hora.', ('Suporte',)),
     )),
     ('robotica', 'Oficina de Robótica', (
         ('Rastreamento Dinâmico', 'Dynamic Tracking', (60, 20, 0, 0),
          'Sentinelas descem na hora.', ('Sentinela',)),
-        ('Gel de Absorção de Impacto', 'Shock Absorption Gel', (80, 40, 5, 0),
+        ('Gel de Absorção de Choque', 'Shock Absorption Gel', (80, 40, 5, 0),
          'Munição das sentinelas +50%.', ('Sentinela',)),
         ('Lubrificante de Alta Qualidade', 'High-Quality Lubricant', (80, 80, 10, 0),
          'Sentinelas giram mais rápido para novos alvos.', ('Sentinela',)),
-        ('Absorção de Explosões', 'Blast Absorption', (150, 150, 20, 25000),
+        ('Amortecimento de Explosões', 'Blast Absorption', (150, 150, 20, 25000),
          'Sentinelas sofrem 50% menos dano de explosão.', ('Sentinela',)),
         ('Compatibilidade Multiplataforma', 'Cross-Platform Compatibility', (250, 200, 30, 35000),
          'Sentinelas de morteiro priorizam alvos marcados.', ('Sentinela',)),
