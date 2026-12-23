@@ -9,7 +9,7 @@ Z={'admin':0,'orbital':0,'hangar':0,'ponte':0,'engenharia':0,'robotica':0}; T={k
 c=m.ui_callin
 casos=[('Suporte | MG-43 Metralhadora',7.75,4.75),('Suporte | EAT-17 Antitanque descartável',6.75,3.75),('Orbital | Ataque orbital de precisão',4.45,3.45),
  ('Orbital | Ataque orbital de canhão eletromagnético',0,0),('Sentinela | A/MG-43 Metralhadora sentinela',7.75,4.75),('Defesa | MD-6 Campo minado antipessoal',7.75,4.75),
- ('Defesa | MD-8 Minas de gás',3,0),('Mochila | SH-20 Mochila de escudo balístico',9.75,9.75),('Veículo | EXO-45 Exotraje Patriota',10.5,10.5),('Geral | Reabastecimento',8,8)]
+ ('Defesa | MD-8 Minas de gás',3,0),('Suporte | MS-11 Silo individual',7.75,4.75),('Suporte | B/MD Pacote de C4',9.75,4.75),('Suporte | CQC-1 Bandeira Única e Verdadeira',9.75,4.75),('Mochila | SH-20 Mochila de escudo balístico',9.75,9.75),('Veículo | EXO-45 Exotraje Patriota',10.5,10.5),('Geral | Reabastecimento',8,8)]
 for n,a_,b_ in casos: ok(abs(c(n,Z)-a_)<1e-9 and abs(c(n,T)-b_)<1e-9,f'{n.split(" | ")[1]}: {a_} s, com módulos {b_} s')
 ok(c('Águia | Metralhamento da Águia',Z) is None and c(m.UI_REARM,Z) is None,'Águias e rearme sem fase de chegada')
 sem=[n for n in m.CATALOG_MAP if m.ui_cooldown(n,{}) and 'uses' not in m.ui_cooldown(n,{}) and n!=m.UI_REARM and c(n,{}) is None]; ok(not sem,'toda estratégia com recarga tem tempo de chegada '+str(sem))
@@ -46,4 +46,8 @@ def achar(w,t):
 b=achar(r,'Zerar recargas agora'); ok(b is not None,'botão Zerar recargas agora na aba Configurações'); a.ui_timers_reset(); pausa(r,.2); ok(not a.ui_timers,'botão zera')
 foto('/tmp/cfg115.png')
 m2=abrir(EXE,cfg); c2=m2.load_config(); ok(c2['reset_voice_phrase']=='fim de partida' and c2['throw_seconds']==0,'ao reabrir, mantém as opções')
+print('SILO')
+U=dict(admin=5,orbital=4,hangar=4,ponte=5,engenharia=3,robotica=3); q=m.ui_cooldown('Suporte | MS-11 Silo individual',U); ok(abs(q['now']-153.9)<1e-9 and len(q['cuts'])==2,'Silo com a nave do usuário: 153,9 s, os dois módulos entram')
+q=m.ui_cooldown_tip('x',None) and m.ui_cooldown_tip('Suporte | MS-11 Silo individual',m.ui_cooldown('Suporte | MS-11 Silo individual',Z)); print('    '+q.replace(chr(10),' | ')); ok('Não marcado na aba Nave: Sistematização Salvatempo −10%, Estímulo de Moral −5%' in q,'dica avisa módulos não marcados')
+a.ui_ship_click('admin',5); a.profile_apply(a.cfg['profile']); ok(m.ui_ship_levels(a.cfg)['admin']==5,'trocar de perfil não perde os módulos')
 ok(not er,'sem erros '+str(er[:1])); print('TOTAL',N); sys.stdout.flush(); os._exit(0)

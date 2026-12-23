@@ -6,6 +6,7 @@
 # Tempos de chegada: helldivers.wiki.gg/wiki/Stratagem_Previews (dezembro de 2026), que ja inclui a queda.
 # Modulos: Atualizacao do Software de Direcionamento (-1 s nos orbitais) e os tres de "desce na hora"
 # (-3 s: armas de suporte, sentinelas e posicionamentos), como nas fichas da wiki (7,75 s -> 4,75 s).
+# Pacote de C4 e Bandeira chegam em 9,75 s e caem para os mesmos 4,75 s com o modulo (-5 s).
 # Aguias e Rearmar Aguia nao tem fase de chegada aqui: o intervalo entre usos conta desde o envio.
 
 UI_CALLIN_DEFAULT = {'Suporte': 7.75, 'Mochila': 9.75, 'Sentinela': 7.75, 'Defesa': 7.75, 'Veículo': 10.5}
@@ -23,6 +24,7 @@ UI_CALLIN = {
 }
 UI_CALLIN_MODULE = {'Orbital': ('ponte', 1, 1), 'Suporte': ('engenharia', 5, 3), 'Sentinela': ('robotica', 1, 3),
                     'Defesa': ('engenharia', 3, 3)}
+UI_CALLIN_CUT = {'Suporte | B/MD Pacote de C4': 5, 'Suporte | CQC-1 Bandeira Única e Verdadeira': 5}
 UI_RESET_ID = -3
 DEFAULT_RESET_VOICE = 'zerar recarga'
 UI_RESET = {'on': True, 'phrase': DEFAULT_RESET_VOICE}  # lido por overlay_voice_mapping, que nao recebe o App
@@ -38,7 +40,7 @@ def ui_callin(name, levels):
         return None
     module = UI_CALLIN_MODULE.get(group)
     if module and levels.get(module[0], 0) >= module[1]:
-        base = max(0.0, base - module[2])
+        base = max(0.0, base - UI_CALLIN_CUT.get(name, module[2]))
     return base
 
 
@@ -49,21 +51,40 @@ def ui_throw_seconds(self):
         return 2.0
 
 
+def ui_eagles_equipped(self):
+    """Aguias que contam para o rearme: as das linhas 4 a 7 e qualquer outra ja usada."""
+    rows = [s['strategy'] for s in self.slots[3:7] if s.get('code') and s.get('strategy') in UI_EAGLE_USES]
+    return list(dict.fromkeys(rows + list(self.ui_eagle_left)))
+
+
+def ui_rearm_start(self, now, total):
+    """Comeca o rearme; enquanto ele corre, nenhuma Aguia esta disponivel."""
+    for eagle in UI_EAGLE_USES:
+        self.ui_timers.pop(eagle, None)
+    self.ui_timers[UI_REARM] = dict(start=now, end=now + total, total=total, kind='rearm')
+
+
 def ui_timer_started(self, name):
     """Uma sequencia foi enviada por inteiro: fase de chegada (se houver) e depois a recarga."""
     if not name or name == CATALOG[0][0]:
         return
     levels = ui_ship_levels(self.cfg)
     now = time.monotonic()
-    if name in self.ui_timers and self.ui_timers[name]['end'] > now:
-        return  # ainda chegando ou recarregando: o jogo nao aceitou de novo
+    timer = self.ui_timers.get(name)
+    if timer and timer['end'] > now:
+        # Ainda chegando ou recarregando: o jogo recusa. Mas se falta pouco, quem esta atrasado e o contador
+        # (o jogo ja liberou): vale como chamada nova, senao a proxima contagem se perderia.
+        if timer['kind'] != 'cool' or timer['end'] - now > max(15, timer['total'] * .15):
+            return
+    if name in UI_EAGLE_USES and UI_REARM in self.ui_timers:
+        return  # em rearme
     info = ui_cooldown(name, levels)
     if not info:
         return
     if name == UI_REARM:
-        partial = any(0 < left < ui_cooldown(e, levels)['uses_now'] for e, left in self.ui_eagle_left.items())
-        total = info['later'] if partial and info.get('later') else info['now']
-        self.ui_timers[name] = dict(start=now, end=now + total, total=total, kind='rearm')
+        # -10% se ainda sobra uso em qualquer Aguia equipada, mesmo numa que nem foi usada.
+        partial = any(self.ui_eagle_left.get(e, 1) > 0 for e in self.ui_eagles_equipped())
+        self.ui_rearm_start(now, info['later'] if partial and info.get('later') else info['now'])
     elif 'uses' in info:
         left = self.ui_eagle_left.get(name, info['uses_now']) - 1
         self.ui_eagle_left[name] = max(0, left)
@@ -71,6 +92,9 @@ def ui_timer_started(self, name):
             self.ui_timers[name] = dict(start=now, end=now + info['now'], total=info['now'], kind='gap')
         else:
             self.ui_timers.pop(name, None)
+            if all(self.ui_eagle_left.get(e, 1) == 0 for e in self.ui_eagles_equipped()):
+                # Todas esgotadas: o jogo manda a Aguia rearmar sozinha.
+                self.ui_rearm_start(now, ui_cooldown(UI_REARM, levels)['now'])
     else:
         callin = ui_callin(name, levels)
         start = now + (self.ui_throw_seconds() + callin if callin is not None else 0)
@@ -86,8 +110,11 @@ def ui_timer_text(self, name):
         if now < timer.get('start', 0):
             return 'chega ' + ui_clock(timer['start'] - now)
         return ui_clock(timer['end'] - now)
-    if name in UI_EAGLE_USES and self.ui_eagle_left.get(name) == 0:
-        return 'rearmar'
+    if name in UI_EAGLE_USES:
+        if UI_REARM in self.ui_timers:
+            return ui_clock(self.ui_timers[UI_REARM]['end'] - time.monotonic())
+        if self.ui_eagle_left.get(name) == 0:
+            return 'rearmar'
     return ''
 
 

@@ -46,11 +46,24 @@ C[3].event_generate('<Button-1>') if 0 else a.ui_timer_clear(C[3].ui_name); paus
 print('ÁGUIAS')
 a.ui_ship_click('hangar',3); E5='Águia | Bomba de 500 kg da Águia'
 envia(dict(a.slots[4],index=4)); pausa(r,.4); ok(a.ui_eagle_left[E5]==1 and C[4].cget('text').startswith('⏱'),'500 kg (2 usos com o módulo): gasta 1, conta o intervalo')
-a.ui_timers[E5]['end']=time.monotonic(); pausa(r,.4); envia(dict(a.slots[4],index=4)); pausa(r,.4); ok(C[4].cget('text')=='rearmar' and C[4].cget('fg')==m.UI_ERR,'sem usos: mostra rearmar')
-ok(a.slots[10]['strategy']==m.UI_REARM,'linha 11 existe'); envia(dict(a.slots[10],index=10)); pausa(r,.4); ok(C[10].cget('text')=='⏱ 2:00','rearme conta 120 s')
-MCI.clear(); open(I+'/sons/recarga_pronta.mp3','wb').write(b'x'); a.ui_timers[m.UI_REARM]['end']=time.monotonic(); pausa(r,.5)
+E9='Águia | Ataque aéreo da Águia'; a.rows[6][1].set(E9); a.choose(6); R_=m.UI_REARM
+fim=lambda n:(a.ui_timers[n].update(end=time.monotonic()),pausa(r,.4)); usa=lambda k:(envia(dict(a.slots[k],index=k)),pausa(r,.4))
+fim(E5); usa(4); ok(C[4].cget('text')=='rearmar' and C[4].cget('fg')==m.UI_ERR and R_ not in a.ui_timers,'500 kg esgotada, Ataque aéreo ainda cheio: mostra rearmar')
+a.ui_ship_click('hangar',5); usa(10); ok(abs(a.ui_timers[R_]['total']-108)<1e-6,'rearmar com outra Águia ainda cheia: 108 s')
+ok(C[4].cget('text')==C[6].cget('text')==C[10].cget('text')=='⏱ 1:48','durante o rearme, todas as Águias mostram o tempo dele')
+n_=dict(a.ui_eagle_left); usa(6); ok(a.ui_eagle_left==n_,'Águia chamada durante o rearme não gasta uso')
+MCI.clear(); open(I+'/sons/recarga_pronta.mp3','wb').write(b'x'); fim(R_)
 ok(not a.ui_eagle_left and C[4].cget('text')!='rearmar' and 'play hdop_pronta from 0' in MCI,'fim do rearme: usos voltam e toca o som')
-a.ui_ship_click('hangar',5); envia(dict(a.slots[4],index=4)); pausa(r,.3); envia(dict(a.slots[10],index=10)); pausa(r,.4); ok(abs(a.ui_timers[m.UI_REARM]['total']-108)<1e-6,'rearmar antes de esgotar: 108 s')
+usa(4); fim(E5); usa(4)
+for k in range(3):
+    usa(6)
+    if k<2: fim(E9)
+ok(R_ in a.ui_timers and abs(a.ui_timers[R_]['total']-120)<1e-6 and C[10].cget('text')=='⏱ 2:00','todas as Águias esgotadas: rearme automático de 120 s')
+fim(R_); a.rows[6][1].set('Sentinela | A/MG-43 Metralhadora sentinela'); a.choose(6); r.update()
+print('CONTADOR ATRASADO'); S_='Suporte | MG-43 Metralhadora'; a.ui_timers_reset()
+usa(3); a.ui_timers[S_]['end']=time.monotonic()+100; e_=a.ui_timers[S_]['end']; usa(3); ok(a.ui_timers[S_]['end']==e_,'faltando 100 s de 410: ignora')
+a.ui_timers[S_]['end']=time.monotonic()+20; usa(3); ok(a.ui_timers[S_]['end']-time.monotonic()>400,'faltando 20 s: o jogo já liberou, começa contagem nova')
+a.ui_timers_reset()
 print('OVERLAY')
 style=lambda **k: [a.ui_style[x].set(v) for x,v in k.items()] and a.ui_overlay_changed()
 nomes=lambda: [x[0] for x in m.overlay_items(a.cfg,a.slots)]

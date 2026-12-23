@@ -3,6 +3,7 @@
 # ---------------------------------------------------------------- tempos de recarga e o efeito dos modulos da nave
 # Recargas base de helldivers.wiki.gg (pagina Stratagems e paginas de cada estrategia, dezembro de 2026).
 # As reducoes dos modulos se multiplicam (480 s com -10% e -5% = 410,4 s), como nas tabelas da wiki.
+# Excecao: no intervalo das Aguias as reducoes se somam (15 s com -50% e -5% = 6,75 s na wiki).
 # Aguias: 15 s entre usos, N usos por rearme; o rearme (150 s) e o tempo que pesa.
 
 UI_COOLDOWN = {
@@ -80,7 +81,7 @@ def ui_cooldown(name, levels):
         if has('hangar', 1):
             now, cuts = now * .5, cuts + [(ui_ship_name('hangar', 1), 50)]
         if morale:
-            now, cuts = now * .95, cuts + [(ui_ship_name('ponte', 5), 5)]
+            now, cuts = now - UI_EAGLE_GAP * .05, cuts + [(ui_ship_name('ponte', 5), 5)]
         uses = UI_EAGLE_USES[name]
         return dict(base=UI_EAGLE_GAP, now=now, cuts=cuts, uses=uses, uses_now=uses + (1 if has('hangar', 3) else 0))
     base = UI_COOLDOWN.get(name)
@@ -127,6 +128,10 @@ def ui_cooldown_tip(name, info):
         lines.append('Módulos: ' + ', '.join('%s −%d%%' % c for c in info['cuts']))
     else:
         lines.append('Nenhum módulo marcado na aba Nave reduz este tempo.')
+    best = ui_cooldown(name, {key: len(mods) for key, _, mods in UI_SHIP})
+    missing = [c for c in best['cuts'] if c not in info['cuts']]
+    if missing:
+        lines.append('Não marcado na aba Nave: ' + ', '.join('%s −%d%%' % c for c in missing))
     return '\n'.join(lines)
 
 
