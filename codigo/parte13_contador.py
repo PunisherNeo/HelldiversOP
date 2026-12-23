@@ -139,6 +139,7 @@ def ui_timer_paint(self):
 
 
 def ui_timer_clear(self, name):
+    UiTip.close()
     if name in self.ui_timers or self.ui_eagle_left.get(name) == 0:
         self.ui_timers.pop(name, None)
         self.ui_eagle_left.pop(name, None)

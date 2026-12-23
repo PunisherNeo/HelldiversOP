@@ -190,14 +190,14 @@ def ui_build_ship(self, page):
             for w in widgets:
                 w.bind('<Button-1>', lambda e, k=key, lv=level: self.ui_ship_click(k, lv))
             tip = lambda k=key, lv=level, en=english: 'No jogo, em inglês: %s\n\n%s' % (en, self.ui_module_effect(k, lv))
-            for w in widgets:
-                UiTip(w, tip)
+            UiTip(line, tip)
             rows.append(dict(widgets=widgets, mark=mark, title=title_w, star=star, cost=cost_w, data=(cost, cats)))
         self.ui_ship_rows[key] = rows
     self.ui_ship_refresh()
 
 
 def ui_ship_click(self, key, level):
+    UiTip.close()
     levels = ui_ship_levels(self.cfg)
     levels[key] = level - 1 if levels[key] >= level else level  # em ordem, como no jogo
     self.cfg['ship_levels'] = levels

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Helldivers OP 1.16 - camada de interface e alteracoes sobre a versao 1.0.
+"""Helldivers OP 1.17 - camada de interface e alteracoes sobre a versao 1.0.
 
 Este arquivo e executado dentro do modulo original (HelldiversOP.pyw), logo antes de main().
 Ele substitui apenas metodos de apresentacao da classe App; voz, atalhos globais, captura,
 reconhecimento, execucao das sequencias e licenca continuam sendo os do programa original.
 """
 
-UI_VERSION = '1.16'
+UI_VERSION = '1.17'
 UI_DEFAULT_SIZE = (1100, 720)
 UI_MIN_SIZE = (940, 560)
 UI_OK, UI_OFF, UI_WARN, UI_ERR = '#4cc46a', '#7b828c', '#ffd02b', '#ff5d4d'
@@ -51,16 +51,39 @@ class UiText:
 
 
 class UiTip:
-    """Dica que aparece ao parar o mouse. 'text' pode ser funcao; texto vazio nao mostra nada."""
+    """Dica que aparece ao parar o mouse. 'text' pode ser funcao; texto vazio nao mostra nada.
+
+    So existe uma dica por vez no programa. Num quadro com textos dentro, basta ligar a dica ao quadro:
+    passar de um texto para outro dentro dele nao fecha nem reabre a dica.
+    """
+    current = None
 
     def __init__(self, widget, text):
         self.widget, self.text, self.win, self.job = widget, text, None, None
         widget.bind('<Enter>', self.wait, add='+')
-        for event in ('<Leave>', '<ButtonPress>', '<Destroy>'):
+        widget.bind('<Leave>', self.leave, add='+')
+        for event in ('<ButtonPress>', '<Destroy>'):
             widget.bind(event, self.hide, add='+')
 
+    @classmethod
+    def close(cls):
+        """Fecha a dica aberta, se houver (o texto dela muda depois de um clique)."""
+        if cls.current is not None:
+            cls.current.hide()
+
+    def leave(self, event):
+        under = self.widget.winfo_containing(event.x_root, event.y_root)
+        # A janela da dica e filha do quadro, mas passar por cima dela conta como sair.
+        if under is None or under.winfo_toplevel() is not self.widget.winfo_toplevel() or \
+                not str(under).startswith(str(self.widget) + '.'):
+            self.hide()
+
     def wait(self, _event=None):
-        self.hide()
+        if UiTip.current is self and (self.job is not None or self.win is not None):
+            return
+        if UiTip.current is not None:
+            UiTip.current.hide()
+        UiTip.current = self
         self.job = self.widget.after(450, self.show)
 
     def show(self):
@@ -95,6 +118,8 @@ class UiTip:
             except tk.TclError:
                 pass
             self.win = None
+        if UiTip.current is self:
+            UiTip.current = None
 
 
 class UiButton(OpsButton):
