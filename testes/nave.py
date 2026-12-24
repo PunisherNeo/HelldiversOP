@@ -15,7 +15,11 @@ a.ui_ship_click('hangar',2); ok(m.ui_ship_levels(a.cfg)['hangar']==1,'clicar num
 a.ui_ship_click('hangar',1); ok(m.ui_ship_levels(a.cfg)['hangar']==0,'e dá para zerar')
 a.ui_ship_click('orbital',5); a.ui_ship_click('admin',2)
 ok(a.ui_ship_count.cget('text')=='7 de 30 módulos comprados' and a.ui_ship_bar['value']==7,'contador e barra')
-mis=m.ui_ship_missing(m.ui_ship_levels(a.cfg)); ok(mis==[3830-710-140,2920-490-40,305-45,335000-60000],'falta recalculada: '+a.ui_ship_missing.cget('text'))
+mis=m.ui_ship_missing(m.ui_ship_levels(a.cfg)); ok(mis==[3830-710-140,2920-490-40,305-45,335000-60000],'falta recalculada'); vis=lambda cs:[c.cget('text').strip() for c in cs if c.winfo_manager()]
+ok(vis(a.ui_ship_missing_cells)==[m.ui_money(v) for v in mis],'falta com ícones: '+str(vis(a.ui_ship_missing_cells)))
+R=a.ui_ship_rows['admin']; ok(vis(R[2]['cells'])==['80','60','5'] and vis(R[0]['cells'])==[] and R[0]['cost'].cget('text')=='Comprado' and vis(R[3]['cells'])==['150','150','15','20.000'],'custo com ícones; comprado não mostra custo')
+ok(str(R[2]['cells'][0].cget('image'))!=str(R[3]['cells'][0].cget('image')),'próximo aceso, bloqueado apagado')
+R[2]['cells'][1].event_generate('<Button-1>'); pausa(r,.1); ok(m.ui_ship_levels(a.cfg)['admin']==3,'clicar no ícone também marca'); a.ui_ship_click('admin',3)
 D=lambda:json.loads(m.CONFIG.read_text('utf-8')); ok(D()['ship_levels']['orbital']==5,'fica salvo')
 for i,v in enumerate((100,50,0,0)): a.ui_ship_have[i].set(v)
 a.ui_ship_have_changed(); R=a.ui_ship_rows

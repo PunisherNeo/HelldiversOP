@@ -88,8 +88,64 @@ def ui_money(n):
     return '{:,}'.format(int(n)).replace(',', '.')
 
 
-def ui_cost_text(cost):
-    return '  ·  '.join('%s %s' % (name, ui_money(v)) for name, v in zip(UI_SHIP_COSTS, cost) if v)
+def ui_cost_icons(root):
+    """Icones das moedas: quatro cheios e quatro apagados. Desenho proprio, so as cores seguem o jogo."""
+    from PIL import Image, ImageDraw, ImageTk
+    size = max(15, round(root.winfo_fpixels('1i') / 96 * 15))
+
+    def sample():
+        im = Image.new('RGBA', (120, 120), (0, 0, 0, 0))
+        return im, ImageDraw.Draw(im)
+
+    out = []
+    im, d = sample()  # comum: tubo de ensaio
+    d.rounded_rectangle((38, 14, 82, 112), 22, fill='#3f8f4c')
+    d.rectangle((38, 14, 82, 50), fill='#24452b')
+    d.rounded_rectangle((30, 4, 90, 24), 6, fill='#8fe39a')
+    d.ellipse((50, 60, 64, 74), fill='#c9f7cf')
+    d.ellipse((60, 82, 72, 94), fill='#c9f7cf')
+    out.append(im)
+    im, d = sample()  # rara: cristais
+    d.polygon([(60, 2), (82, 34), (76, 112), (44, 112), (38, 34)], fill='#ff9b3d')
+    d.polygon([(60, 2), (60, 112), (44, 112), (38, 34)], fill='#ffc78a')
+    d.polygon([(22, 46), (36, 62), (38, 112), (12, 112), (8, 64)], fill='#d97716')
+    d.polygon([(98, 46), (112, 64), (108, 112), (82, 112), (84, 62)], fill='#d97716')
+    out.append(im)
+    im, d = sample()  # super: gema lapidada
+    d.polygon([(30, 14), (90, 14), (116, 46), (60, 112), (4, 46)], fill='#c65bff')
+    d.polygon([(30, 14), (60, 46), (4, 46)], fill='#e6b3ff')
+    d.polygon([(90, 14), (116, 46), (60, 46)], fill='#a03be0')
+    d.polygon([(4, 46), (60, 46), (60, 112)], fill='#d88aff')
+    out.append(im)
+    im, d = sample()  # requisicao: cedula
+    d.rounded_rectangle((2, 24, 118, 96), 10, fill='#f4cb35')
+    d.rounded_rectangle((12, 34, 108, 86), 5, fill='#7a6312')
+    d.ellipse((42, 42, 78, 78), fill='#f4cb35')
+    d.rectangle((18, 54, 32, 66), fill='#f4cb35')
+    d.rectangle((88, 54, 102, 66), fill='#f4cb35')
+    out.append(im)
+    small = [im.resize((size, size), Image.Resampling.LANCZOS) for im in out]
+    dim = []
+    for im in small:
+        im = im.copy()
+        im.putalpha(im.getchannel('A').point(lambda v: v * 45 // 100))
+        dim.append(im)
+    return [[ImageTk.PhotoImage(im, master=root) for im in group] for group in (small, dim)]
+
+
+def ui_cost_cells(self, parent, bg=PANEL):
+    """Um rotulo com icone para cada moeda; ui_cost_show mostra so as que tem valor."""
+    return [tk.Label(parent, text='', bg=bg, image=icon, compound='left', padx=0, pady=0, bd=0, font=('Segoe UI', 8))
+            for icon in self.ui_cost_images[0]]
+
+
+def ui_cost_show(cells, cost, **options):
+    for cell in cells:
+        cell.pack_forget()
+    for cell, value in zip(cells, cost):
+        if value:
+            cell.configure(text=' ' + ui_money(value), **options)
+            cell.pack(side='left', padx=(0, 9))
 
 
 def ui_ship_levels(cfg):
@@ -119,6 +175,7 @@ def ui_profile_groups(self):
 
 
 def ui_build_ship(self, page):
+    self.ui_cost_images = ui_cost_icons(self.root)
     top = tk.Frame(page, bg=PANEL, padx=12, pady=7, highlightthickness=1, highlightbackground=EDGE)
     top.pack(fill='x', pady=(0, 6))
     tk.Frame(top, bg=GOLD, width=3).pack(side='left', fill='y', padx=(0, 9))
@@ -148,11 +205,16 @@ def ui_build_ship(self, page):
     for i, name in enumerate(UI_SHIP_COSTS):
         var = tk.IntVar(self.root, saved[i])
         self.ui_ship_have.append(var)
-        self.label(grid, name, MUTED, ('Segoe UI', 8)).grid(row=0, column=i, sticky='w', padx=3)
+        head = self.label(grid, ' ' + name, MUTED, ('Segoe UI', 8))
+        head.configure(image=self.ui_cost_images[0][i], compound='left')
+        head.grid(row=0, column=i, sticky='w', padx=3)
         self.ui_spin(grid, var, 0, 9999999, 10 if i < 3 else 1000, self.ui_ship_have_changed,
                      width=7 if i == 3 else 5, lock=False).grid(row=1, column=i, padx=3)
-    self.ui_ship_missing = self.label(have, '', MUTED, ('Segoe UI', 8))
-    self.ui_ship_missing.pack(anchor='e', pady=(3, 0))
+    row = tk.Frame(have, bg=PANEL)
+    row.pack(anchor='e', pady=(4, 0))
+    self.ui_ship_missing = self.label(row, '', MUTED, ('Segoe UI', 8))
+    self.ui_ship_missing.pack(side='left', padx=(0, 8))
+    self.ui_ship_missing_cells = ui_cost_cells(self, row)
 
     scroll = UiScroll(page, BG)
     scroll.pack(fill='both', expand=True)
@@ -184,14 +246,17 @@ def ui_build_ship(self, page):
             effect_w = tk.Label(text, text=effect, bg=PANEL, fg=MUTED, font=('Segoe UI', 8), anchor='w', justify='left',
                                 wraplength=330, cursor='hand2')
             effect_w.pack(fill='x')
-            cost_w = tk.Label(text, text=ui_cost_text(cost), bg=PANEL, font=('Segoe UI', 8), anchor='w', cursor='hand2')
-            cost_w.pack(fill='x')
+            price = tk.Frame(text, bg=PANEL, cursor='hand2')
+            price.pack(fill='x', pady=(1, 0))
+            cells = ui_cost_cells(self, price)
+            cost_w = tk.Label(price, text='', bg=PANEL, font=('Segoe UI', 8), anchor='w', cursor='hand2')
             widgets = (line, mark, text, first, title_w, star, effect_w, cost_w)
-            for w in widgets:
+            for w in widgets + (price, *cells):
                 w.bind('<Button-1>', lambda e, k=key, lv=level: self.ui_ship_click(k, lv))
             tip = lambda k=key, lv=level, en=english: 'No jogo, em inglês: %s\n\n%s' % (en, self.ui_module_effect(k, lv))
             UiTip(line, tip)
-            rows.append(dict(widgets=widgets, mark=mark, title=title_w, star=star, cost=cost_w, data=(cost, cats)))
+            rows.append(dict(widgets=widgets, mark=mark, title=title_w, star=star, cost=cost_w, price=price, cells=cells,
+                             data=(cost, cats)))
         self.ui_ship_rows[key] = rows
     self.ui_ship_refresh()
 
@@ -228,8 +293,9 @@ def ui_ship_refresh(self):
     self.ui_ship_count.configure(text='%d de %d módulos comprados' % (done, UI_SHIP_TOTAL))
     self.ui_ship_bar['value'] = done
     missing = ui_ship_missing(levels)
-    self.ui_ship_missing.configure(text=('Falta para completar: ' + ui_cost_text(missing)) if any(missing)
+    self.ui_ship_missing.configure(text='Falta para completar:' if any(missing)
                                    else 'Nave completa: todos os módulos comprados.')
+    ui_cost_show(self.ui_ship_missing_cells, missing, fg=INK)
     for key, title, mods in UI_SHIP:
         level = levels[key]
         useful = False
@@ -240,13 +306,19 @@ def ui_ship_refresh(self):
             useful = useful or (fits and not owned)
             affordable = following and planning and all(h >= c for h, c in zip(have, cost))
             bg = '#1c2a1f' if affordable else ('#2a2516' if following else PANEL)
-            for w in row['widgets']:
+            for w in (*row['widgets'], row['price'], *row['cells']):
                 w.configure(bg=bg)
             row['mark'].configure(text='✔' if owned else ('➜' if following else '·'),
                                   fg=UI_OK if owned else (GOLD if following else UI_OFF))
             row['title'].configure(fg=INK if owned or following else '#a7adb5')
             row['star'].configure(text='★ perfil' if fits else '')
-            row['cost'].configure(text=('Comprado' if owned else ui_cost_text(cost) + ('   ✓ dá para comprar' if affordable else '')),
-                                  fg=UI_OK if owned or affordable else ('#c9b46a' if following else '#7f868f'))
+            row['cost'].pack_forget()
+            ui_cost_show(row['cells'], (0, 0, 0, 0) if owned else cost,
+                         fg=UI_OK if affordable else (INK if following else '#7f868f'))
+            for i, cell in enumerate(row['cells']):  # so o proximo nivel fica com os icones acesos
+                cell.configure(image=self.ui_cost_images[0 if following else 1][i])
+            row['cost'].configure(text='Comprado' if owned else ('✓ dá para comprar' if affordable else ''), fg=UI_OK)
+            if owned or affordable:
+                row['cost'].pack(side='left')
         self.ui_ship_heads[key].configure(text=('%d/5' % level) + ('  ★' if useful else ''),
                                           fg=UI_OK if level == len(mods) else (GOLD if useful else MUTED))
