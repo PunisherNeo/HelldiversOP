@@ -115,7 +115,7 @@ def ui_timer_text(self, name):
             return ui_clock(self.ui_timers[UI_REARM]['end'] - time.monotonic())
         if self.ui_eagle_left.get(name) == 0:
             return 'rearmar'
-    return ''
+    return 'pronta' if self.ui_ready_now(name) else ''
 
 
 def ui_timer_paint(self):
@@ -124,6 +124,8 @@ def ui_timer_paint(self):
         if text:
             if text == 'rearmar':
                 w.configure(text='rearmar', fg=UI_ERR)
+            elif text == 'pronta':
+                w.configure(text='✔ pronta', fg=UI_OK)
             elif text.startswith('chega '):
                 w.configure(text='↓ ' + text[6:], fg='#6cb8ff')
             else:
@@ -140,6 +142,8 @@ def ui_timer_paint(self):
             text = self.ui_timer_text(name)
             if text == 'rearmar':
                 extra = '  ·  rearmar'
+            elif text == 'pronta':
+                extra = '  ·  ✔\u00a0pronta'
             elif text.startswith('chega '):
                 extra = '  ·  ↓\u00a0' + text[6:].replace(' ', '\u00a0')
             elif text:
@@ -151,6 +155,7 @@ def ui_timer_paint(self):
         except tk.TclError:
             pass
     self.ui_overlay_cool = alive
+    self.ui_ready_paint()
 
 
 def ui_timers_reset(self, spoken=False):
@@ -158,12 +163,15 @@ def ui_timers_reset(self, spoken=False):
     had = bool(self.ui_timers) or bool(self.ui_eagle_left)
     self.ui_timers.clear()
     self.ui_eagle_left.clear()
+    self.ui_ready_until.clear()
     self.ui_timer_paint()
     self.status.config(text=('Recargas zeradas' + (' por voz.' if spoken else '.')) if had else 'Nenhuma recarga em contagem.')
 
 
 def run_macro(self, i, keyboard=True, *args, **kwargs):
     """Comando de voz para zerar recargas usa um indice proprio; o resto segue para o envio de sempre."""
+    if not keyboard and UI_MUTE['on']:
+        return None  # fala que terminou de ser avaliada logo depois de silenciar
     if i == UI_RESET_ID:
         self.ui_timers_reset(spoken=True)
         return None
@@ -199,6 +207,7 @@ def ui_reset_changed(self, *_):
     UI_RESET['phrase'] = self.reset_phrase.get()
     self.cfg['reset_voice_enabled'] = UI_RESET['on']
     self.cfg['reset_voice_phrase'] = UI_RESET['phrase']
+    self.cfg['reset_on_capture'] = self.reset_on_capture.get()
     self.cfg['throw_seconds'] = ui_number(self.throw_seconds.get(), 0, 20, 2)
     self.save()
 
@@ -211,6 +220,9 @@ def ui_build_timer_settings(self, cards):
     self.ui_info(row, 'Tempo médio entre o fim das setas e você jogar a estratégia no chão. Soma com o tempo de '
                       'chegada de cada estratégia antes de a recarga começar.').pack(side='left', padx=5)
     self.ui_spin(row, self.throw_seconds, 0, 20, 1, self.ui_reset_changed, lock=False).pack(side='right')
+    self.ui_switch(box, 'Zerar recargas ao confirmar a captura', self.reset_on_capture, self.ui_reset_changed, lock=False,
+                   tip='A captura só funciona na tela de equipamento, então uma missão nova vai começar: as contagens da '
+                       'anterior são zeradas e as Águias voltam com todos os usos.').pack(anchor='w', pady=(4, 0))
     self.ui_switch(box, 'Zerar recargas por comando de voz', self.reset_voice_enabled, self.ui_reset_changed,
                    tip='Fale o comando abaixo (por exemplo, no fim da partida) para zerar todas as contagens e '
                        'devolver os usos das Águias. Vale na próxima vez que a voz for ativada.\n'

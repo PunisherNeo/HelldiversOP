@@ -410,7 +410,7 @@ def ui_build_strategies(self, page):
     self.fields.extend([(save, 'normal'), (undo, 'normal')])
     self.ui_user_note = tk.Label(row, bg=PANEL, fg=MUTED, font=('Segoe UI', 9), anchor='w', justify='left', height=2)
     self.ui_user_note.pack(side='left', fill='x', expand=True)
-    self.ui_user_note.bind('<Configure>', lambda e: self.ui_user_note.configure(wraplength=max(100, e.width - 6)))
+    ui_wrap(self.ui_user_note, margin=6)
 
     box = tk.Frame(page, bg=FIELD, highlightthickness=1, highlightbackground=EDGE)
     box.pack(fill='both', expand=True)

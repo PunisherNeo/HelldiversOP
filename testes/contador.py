@@ -37,7 +37,7 @@ t=a.ui_timers['Suporte | MG-43 Metralhadora']['end']; envia(dict(a.slots[3],inde
 open(I+'/sons/recarga_pronta.mp3','wb').write(b'x'); MCI.clear()
 a.ui_timers['Orbital | Ataque orbital de precisão']['end']=time.monotonic()+.3; pausa(r,.8)
 ok('play hdop_pronta from 0' in MCI and 'pronta de novo' in a.status.var.get(),'no fim: toca o som e avisa')
-ok(C[5].cget('text')=='76 s','coluna volta a mostrar a recarga')
+ok(C[5].cget('text')=='✔ pronta','coluna mostra pronta'); a.ui_ready_until.clear(); pausa(r,.4); ok(C[5].cget('text')=='76 s','coluna volta a mostrar a recarga')
 a.ready_sound.set(False); a.ui_ready_changed(); MCI.clear(); envia(dict(a.slots[6],index=6)); pausa(r,.3); a.ui_timers['Sentinela | A/MG-43 Metralhadora sentinela']['end']=time.monotonic()+.2; pausa(r,.6); ok(not MCI,'som desligado: termina em silêncio')
 ok(json.loads(m.CONFIG.read_text('utf-8'))['ready_sound'] is False,'opção salva'); a.ready_sound.set(True); a.ui_ready_changed()
 os.remove(I+'/sons/recarga_pronta.mp3'); MCI.clear(); envia(dict(a.slots[7],index=7)); pausa(r,.3); a.ui_timers['Mochila | SH-20 Mochila de escudo balístico']['end']=time.monotonic()+.2; pausa(r,.6)

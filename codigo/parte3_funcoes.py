@@ -191,7 +191,7 @@ def overlay_style(cfg):
         style['theme'] = raw['theme']
     if raw.get('layout') in UI_OVERLAY_LAYOUTS:
         style['layout'] = raw['layout']
-    for key in ('title', 'icon', 'name', 'phrase', 'arrows', 'base', 'extras', 'cooldown'):
+    for key in ('title', 'icon', 'name', 'phrase', 'arrows', 'base', 'extras', 'cooldown', 'ready'):
         if isinstance(raw.get(key), bool):
             style[key] = raw[key]
     if not (style['icon'] or style['name'] or style['phrase'] or style['arrows']):
@@ -216,12 +216,18 @@ def overlay_draw(app, parent, items, style):
         else:
             tk.Label(panel, text='ESTRATÉGIAS  /  VOZ', bg=colors['bg'], fg=GOLD, font=font(9, 'bold'),
                      anchor='w').pack(fill='x', pady=(0, px(5)))
+    real = parent is not getattr(app, 'ui_sample', None)  # a previa nao conta nem pisca
+    if real and app.ui_mute_visible():
+        mute = tk.Label(panel, text='VOZ\nMUDA' if side else 'VOZ MUDA', bg='#8f2a20', fg='#ffffff', font=font(9, 'bold'), padx=px(6), pady=px(3))
+        mute.pack(side='left', fill='y', padx=(0, px(4))) if side else mute.pack(fill='x', pady=(0, px(4)))
     for name, phrase, code in items:
         row = tk.Frame(panel, bg=colors['row'], padx=px(5), pady=px(4))
         if side:
             row.pack(side='left', fill='y', padx=px(2))
         else:
             row.pack(fill='x', pady=px(2))
+        if real and hasattr(app, 'ui_overlay_rows'):
+            app.ui_overlay_rows.append((row, name, colors['row']))
         if style['icon']:
             tk.Label(row, image=app.strategy_icon(name, px(34)), bg=colors['row'], takefocus=False).pack(
                 side='left', padx=(0, px(7) if style['name'] or style['phrase'] or style['arrows'] else 0))
@@ -249,7 +255,7 @@ def overlay_draw(app, parent, items, style):
             label.pack(fill='x')
             if counted is None:
                 counted, base = label, label.cget('text')
-        if counted is not None and parent is not getattr(app, 'ui_sample', None) and hasattr(app, 'ui_overlay_cool'):
+        if counted is not None and real and hasattr(app, 'ui_overlay_cool'):
             app.ui_overlay_cool.append((counted, name, base))
         if style['arrows']:
             tk.Label(col, text=app.show_code(code).replace('  ', ' '), fg=GOLD, font=font(9),
@@ -375,7 +381,7 @@ def ui_build_overlay(self, page):
     self.label(box, 'Informações exibidas', MUTED, ('Segoe UI', 9)).pack(anchor='w', pady=(6, 1))
     row = self.ui_line(box, 0)
     for j, (key, text) in enumerate((('title', 'Título'), ('icon', 'Ícone'), ('name', 'Nome'), ('phrase', 'Comando de voz'),
-                                     ('arrows', 'Setas'), ('base', 'Linhas 1 a 3'), ('extras', 'Linhas 8 a 10'), ('cooldown', 'Recarga'))):
+                                     ('arrows', 'Setas'), ('base', 'Linhas 1 a 3'), ('extras', 'Linhas 8 a 10'), ('cooldown', 'Recarga'), ('ready', 'Piscar ao ficar pronta'))):
         self.ui_switch(row, text, self.ui_style[key], self.ui_overlay_changed, lock=False).grid(
             row=j // 3, column=j % 3, sticky='w', padx=(0, 12))
 
@@ -924,6 +930,9 @@ def apply_equipped(self, names):
     self.cfg['overlay_loadout'] = list(names)
     self.save()
     note = ' Rearmar Águia na linha 11.' if len(self.slots) > 10 else ''
+    if self.reset_on_capture.get() and (self.ui_timers or self.ui_eagle_left):
+        self.ui_timers_reset()  # a captura so funciona na tela de equipamento: vai comecar outra missao
+        note += ' Recargas zeradas.'
     self.status.config(text='Equipamento atualizado nas linhas 4–7.' + note + ' Ative os atalhos e a voz para jogar.')
     if self.capture_resume:
         self.capture_resume = False

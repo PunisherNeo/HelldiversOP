@@ -58,6 +58,22 @@ R,P=roda([(sil(1),None),(fala('gatling'),None),(sil(1),None),(x[:corte],None),(x
 ok([r[0] for r in R]==['munição','laser'],'tecla apertada 0,15 s depois de começar a falar: ouve a palavra inteira; sem a tecla, não ouve nada')
 R,P=roda([(sil(1),None),(x,on),(sil(.2),lambda:BLOQ.__setitem__(0,True)),(sil(.6),off),(sil(.5),lambda:BLOQ.__setitem__(0,False)),(y,on),(sil(1.2),off)],F,86); print('   ',R)
 ok([r[0] for r in R]==['laser'],'sequência em andamento interrompe a fala, depois volta a ouvir')
+print('SILENCIAR')
+MUDO=[False]; class_K=None
+def roda2(prog,key):
+    global roda_k
+    SD.PROG=prog; SD.FIM=threading.Event(); EV.clear(); nomes={}
+    def abre(s,x,y,n): nomes[len(nomes)+1]=n; return len(nomes)
+    m.kernel32=type('K',(),dict(OpenEventW=abre,WaitForSingleObject=lambda s,h,t:0 if (MUDO[0] and nomes[h].endswith('_mudo')) else 258,CloseHandle=lambda s,*a:1))()
+    arg=base64.b64encode(json.dumps(dict(phrases=F,device=None,ptt_key=key,macro_gate='g')).encode()).decode()
+    threading.Thread(target=lambda:m.voice_worker(arg),daemon=True).start(); SD.FIM.wait(90); time.sleep(.8)
+    return [e[1][1][0] for e in EV if e[1][0]=='voice_result' and e[1][1][1]>=.55]
+liga=lambda:MUDO.__setitem__(0,True); desl=lambda:MUDO.__setitem__(0,False)
+R=roda2([(sil(1.5),None),(fala('munição'),None),(sil(1.5),None),(sil(.2),liga),(fala('bombão','cadu'),None),(sil(1.2),None),(sil(.6),desl),(fala('zerar recarga'),None),(sil(1.5),None)],0); print('   ',R)
+ok(R==['munição','zerar recarga'],'escuta aberta: ignora só o que foi dito silenciado')
+corte=int(48000*.5); z=fala('munição')
+R=roda2([(sil(1.5),None),(z[:corte],None),(z[corte:],liga),(sil(1.5),None),(sil(1),desl)],0); ok(R==[],'silenciar no meio da palavra: descarta '+str(R))
+R=roda2([(sil(1),None),(sil(.2),liga),(x,on),(sil(1),off),(sil(.5),desl),(y,on),(sil(1.2),off)],86); print('   ',R); ok(R==['laser'],'segurar para falar: também respeita')
 print('ERROS'); m.MODEL=pathlib.Path('/nao/existe'); R,P=roda([(sil(.1),lambda:0)],F) if 0 else (None,None)
 SD.FIM=threading.Event(); EV.clear(); r=m.voice_worker(base64.b64encode(b'{"phrases":["laser"]}').decode()); ok(r==1 and any(e[1][0]=='voice_error' and 'Modelo ausente' in e[1][1] for e in EV),'modelo ausente: avisa')
 print('TOTAL',N); sys.stdout.flush(); os._exit(0)

@@ -181,14 +181,17 @@ def voice_worker(encoded):
     def emit(kind, value):
         print(json.dumps([kind, value], ensure_ascii=True), flush=True)
 
-    gate = None
+    gate = mute = None
     try:
         print('Helldivers OP | ' + time.strftime('%Y-%m-%d %H:%M:%S') + ' | ' + str(sys.executable), file=sys.stderr, flush=True)
         if settings.get('macro_gate') and kernel32 is not None:
             gate = kernel32.OpenEventW(0x100000, False, settings['macro_gate'])
             if not gate:
                 raise OSError('Não foi possível sincronizar o microfone com os atalhos.')
-        blocked = lambda: bool(gate and kernel32.WaitForSingleObject(gate, 0) == 0)
+            mute = kernel32.OpenEventW(0x100000, False, settings['macro_gate'] + UI_MUTE_SUFFIX)  # tecla de silenciar
+        signaled = lambda event: bool(event and kernel32.WaitForSingleObject(event, 0) == 0)
+        muted = lambda: signaled(mute)
+        blocked = lambda: signaled(gate) or muted()
         emit('voice_status', 'Importando Vosk e sounddevice...')
         import sounddevice as sd
         import vosk
@@ -231,21 +234,31 @@ def voice_worker(encoded):
                 voice_hold(ear, audio, key, blocked, emit, volume, ready)
             else:
                 emit('voice_ready', 'Microfone ativo — ' + info['name'] + lost)
+                quiet = False
                 while True:
                     try:
                         data = audio.get(timeout=15)
                     except queue.Empty:
                         raise RuntimeError('O microfone parou de enviar som.')
+                    if muted():
+                        if not quiet:
+                            emit('volume', 0)
+                        quiet = True
+                        ear.reset()
+                        continue
+                    quiet = False
                     volume(data)
                     for found in ear.feed(data):
-                        emit('voice_result', list(found))
+                        if not muted():
+                            emit('voice_result', list(found))
     except Exception as e:
         emit('voice_error', str(e) or type(e).__name__)
         traceback.print_exc()
         return 1
     finally:
-        if gate:
-            kernel32.CloseHandle(gate)
+        for event in (gate, mute):
+            if event:
+                kernel32.CloseHandle(event)
     return 0
 
 

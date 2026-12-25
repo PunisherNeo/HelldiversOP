@@ -45,6 +45,8 @@ def ui_timers_start(self):
     self.ui_timers = {}       # estrategia -> dict(end, total, kind)
     self.ui_eagle_left = {}   # aguia -> usos que sobram ate o proximo rearme
     self.ui_overlay_cool = []
+    self.ui_overlay_rows = []   # (linha do overlay, estrategia, cor de fundo) para piscar quando ficar pronta
+    self.ui_ready_until = {}    # estrategia -> ate quando mostrar 'pronta'
     self.ui_timer_tick()
 
 
@@ -87,6 +89,7 @@ def ui_timer_text(self, name):
 
 def ui_timer_tick(self):
     try:
+        self.ui_mute_step()
         self.ui_timer_step()
     except Exception:
         log_activation('Contador de recarga: ' + traceback.format_exc())
@@ -107,6 +110,8 @@ def ui_timer_step(self):
     for name, timer in list(self.ui_timers.items()):
         if timer['end'] <= now:
             del self.ui_timers[name]
+            if timer['kind'] != 'gap':
+                self.ui_ready_mark(name)
             if timer['kind'] == 'rearm':
                 self.ui_eagle_left.clear()
             if timer['kind'] != 'gap':

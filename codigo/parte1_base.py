@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Helldivers OP 1.19 - camada de interface e alteracoes sobre a versao 1.0.
+"""Helldivers OP 1.20 - camada de interface e alteracoes sobre a versao 1.0.
 
 Este arquivo e executado dentro do modulo original (HelldiversOP.pyw), logo antes de main().
 Ele substitui apenas metodos de apresentacao da classe App; voz, atalhos globais, captura,
 reconhecimento, execucao das sequencias e licenca continuam sendo os do programa original.
 """
 
-UI_VERSION = '1.19'
+UI_VERSION = '1.20'
 UI_DEFAULT_SIZE = (1100, 720)
 UI_MIN_SIZE = (940, 560)
 UI_OK, UI_OFF, UI_WARN, UI_ERR = '#4cc46a', '#7b828c', '#ffd02b', '#ff5d4d'
@@ -29,7 +29,7 @@ UI_OVERLAY_THEMES = {
 UI_OVERLAY_LAYOUTS = ('Vertical', 'Horizontal')
 UI_OVERLAY_DEFAULT = dict(scale=100, alpha=88, theme='Padrão', title=True, icon=True,
                           name=True, phrase=True, arrows=False, base=False, extras=True, layout='Vertical',
-                          cooldown=False)
+                          cooldown=False, ready=True)
 
 
 # ---------------------------------------------------------------- componentes
@@ -182,6 +182,8 @@ class UiScroll(tk.Frame):
         self.canvas.grid(row=0, column=0, sticky='nsew')
         self.bar = ttk.Scrollbar(self, orient='vertical', style='Ops.Vertical.TScrollbar', command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=self.moved)
+        # Lugar da barra sempre reservado: se ela mudasse a largura do conteudo, poderia aparecer e sumir sem parar.
+        self.columnconfigure(1, minsize=max(11, self.bar.winfo_reqwidth() + 2))
         self.body = tk.Frame(self.canvas, bg=bg)
         self.item = self.canvas.create_window(0, 0, window=self.body, anchor='nw')
         self.canvas.bind('<Configure>', lambda e: self.canvas.itemconfigure(self.item, width=e.width), add='+')
@@ -312,6 +314,24 @@ def ui_line(self, parent, pady=3):
     return row
 
 
+def ui_wrap(label, low=100, margin=4):
+    """Quebra o texto na largura que o rotulo recebeu.
+
+    width=1: o rotulo pede sempre a mesma largura, seja qual for o texto. Sem isso, a quebra mudava a largura
+    pedida, que mudava a da coluna, que mudava a quebra, e a tela podia ficar se redesenhando sem parar.
+    """
+    label.configure(width=1)
+
+    def fit(event):
+        value = max(low, event.width - margin)
+        if label.ui_wrapped != value:
+            label.ui_wrapped = value
+            label.configure(wraplength=value)
+
+    label.ui_wrapped = None
+    label.bind('<Configure>', fit, add='+')
+
+
 def ui_fact(self, parent, name, value):
     """Linha 'nome: valor' dos cartoes; value pode ser texto fixo ou StringVar."""
     row = self.ui_line(parent, 2)
@@ -319,7 +339,7 @@ def ui_fact(self, parent, name, value):
     kw = {'textvariable': value} if isinstance(value, tk.Variable) else {'text': value}
     w = tk.Label(row, bg=row.cget('bg'), fg=INK, font=('Segoe UI', 9), anchor='e', justify='right', **kw)
     w.pack(side='right', fill='x', expand=True, padx=(10, 0))
-    w.bind('<Configure>', lambda e: w.configure(wraplength=max(80, e.width - 4)))
+    ui_wrap(w, 80)
     return w
 
 

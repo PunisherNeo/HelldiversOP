@@ -79,6 +79,8 @@ def app_init(self, root):
     self.reset_voice_enabled = tk.BooleanVar(root, bool(get('reset_voice_enabled', True)))
     self.reset_phrase = tk.StringVar(root, str(get('reset_voice_phrase', DEFAULT_RESET_VOICE)))
     UI_RESET.update(on=self.reset_voice_enabled.get(), phrase=self.reset_phrase.get())
+    self.reset_on_capture = tk.BooleanVar(root, bool(get('reset_on_capture', True)))
+    self.ui_mute_start()
     self.shift_send = tk.BooleanVar(root, bool(get('shift_send', True)))
     self.update_auto = tk.BooleanVar(root, bool(get('update_auto', True)))
     UI_SHIFT['on'] = self.shift_send.get()
@@ -258,7 +260,7 @@ def ui_bottom(self, bottom):
     message = tk.Label(row, textvariable=self.status.var, bg=PANEL, fg=MUTED, font=('Segoe UI', 9), anchor='w',
                        justify='left', height=2)
     message.pack(side='left', fill='x', expand=True, padx=(0, 12))
-    message.bind('<Configure>', lambda e: message.configure(wraplength=max(100, e.width - 4)))
+    ui_wrap(message)
     UiTip(message, lambda: self.status.var.get() if message.winfo_reqheight() > message.winfo_height() or
           len(self.status.var.get()) > 120 else '')
 
@@ -553,6 +555,7 @@ def ui_build_voice(self, page):
     self.ui_mic_var = tk.StringVar(self.root)
     self.ui_fact(box, 'Estado do microfone', self.ui_mic_var)
 
+    self.ui_build_mute(cards)
     box = cards.card('DIAGNÓSTICO DE RECONHECIMENTO', 'right')
     self.ui_last_var, self.ui_score_var = tk.StringVar(self.root, '—'), tk.StringVar(self.root, '—')
     self.ui_fact(box, 'Último comando', self.ui_last_var)
@@ -596,7 +599,7 @@ def ui_build_config(self, page):
                       'ações e estratégias cadastradas. A licença é preservada. Pede confirmação antes.', MUTED, ('Segoe UI', 9))
     text.configure(justify='left')
     text.pack(fill='x')
-    text.bind('<Configure>', lambda e: text.configure(wraplength=max(100, e.width - 4)))
+    ui_wrap(text)
     UiButton(box, 'Limpar instalação', self.clean_install, width=165, height=30).pack(anchor='w', pady=(6, 0))
 
     box = cards.card('LICENÇA', 'right')
@@ -709,6 +712,8 @@ def ui_states(self):
     elif self.voice_proc is None:
         failed = self.voice_status.var.get().startswith(('Voz indispon', 'Voz encerrou', 'Tempo limite'))
         out['voice'] = (UI_ERR, 'Falha na voz') if failed else (UI_OFF, 'Voz sem comandos')
+    elif UI_MUTE['on']:
+        out['voice'] = (UI_ERR, 'Voz silenciada')
     else:
         out['voice'] = (UI_OK, 'Voz ativa') if self.voice_ready else (UI_WARN, 'Voz iniciando')
     if self.overlay is not None and self.overlay.failed:

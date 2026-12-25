@@ -32,6 +32,7 @@ def hotkey_loop(slots, stop, events):
     (outra linha, uma acao ou outro programa), ela e ignorada e o atalho normal continua valendo.
     """
     registered, extra = [], []
+    muting = None  # None: nao pediu; False: a tecla ja tem dono
     msg = W.MSG()
 
     def shifted():
@@ -45,6 +46,9 @@ def hotkey_loop(slots, stop, events):
                 ident = UI_SHIFT_IDS + s['index']
                 if user32.RegisterHotKey(None, ident, s['mod'] | 4 | 16384, s['key']):
                     extra.append(ident)
+        if muting and not UI_MUTE['mod'] & 4 and \
+                user32.RegisterHotKey(None, UI_MUTE_IDENT + 1, UI_MUTE['mod'] | 4 | 16384, UI_MUTE['key']):
+            extra.append(UI_MUTE_IDENT + 1)
 
     try:
         user32.PeekMessageW(C.byref(msg), None, 0, 0, 0)
@@ -54,12 +58,24 @@ def hotkey_loop(slots, stop, events):
                 events.put(('hot_error', 'Atalho ocupado: ' + key_name(s['mod'], s['key'])))
                 return
             registered.append(ident)
+        count = len(registered)
+        # O laco do Ctrl+F11 usa esta mesma funcao; a tecla de silenciar so entra no das estrategias.
+        if UI_MUTE['key'] and UI_MUTE['voice'] and any('code' in s or s.get('kind') == 'action' for s in slots):
+            muting = bool(user32.RegisterHotKey(None, UI_MUTE_IDENT, UI_MUTE['mod'] | 16384, UI_MUTE['key']))
+            if muting:
+                registered.append(UI_MUTE_IDENT)
         state = UI_SHIFT['on']
         shifted()
-        events.put(('hot_ready', len(registered)))
+        events.put(('hot_ready', count))
+        if muting is False:
+            events.put(('status', 'Atalhos ativos, mas a tecla de silenciar a voz (%s) já está em uso. Escolha outra na aba Voz.'
+                        % key_name(UI_MUTE['mod'], UI_MUTE['key'])))
         while not stop.is_set():
             while user32.PeekMessageW(C.byref(msg), None, 786, 786, 1):
                 ident = int(msg.wParam)
+                if ident >= UI_MUTE_IDENT:
+                    ui_mute_set(not UI_MUTE['on'])
+                    continue
                 events.put(('hot', ident - (UI_SHIFT_IDS if ident >= UI_SHIFT_IDS else 100)))
             if state != UI_SHIFT['on']:
                 state = UI_SHIFT['on']
