@@ -118,6 +118,20 @@ def ui_timer_text(self, name):
     return 'pronta' if self.ui_ready_now(name) else ''
 
 
+UI_CHECK = '\u00a0✓'        # tempo conferido com o que o jogo mostra
+UI_FIXED_COLOR = '#4fc3ff'  # por um instante, quando a leitura corrigiu o valor
+
+
+def ui_timer_checked(self, name):
+    """(conferido, corrigido agora) da contagem que a estrategia mostra; para Aguia em rearme, a do rearme."""
+    key = UI_REARM if name in UI_EAGLE_USES and UI_REARM in self.ui_timers else name
+    timer = self.ui_timers.get(key)
+    now = time.monotonic()
+    if not timer or not timer.get('checked') or now < timer.get('start', 0):
+        return False, False
+    return True, now < timer.get('fixed', 0)
+
+
 def ui_timer_paint(self):
     for w in getattr(self, 'ui_cool_cells', ()):
         text = self.ui_timer_text(w.ui_name) if w.ui_name else ''
@@ -129,7 +143,8 @@ def ui_timer_paint(self):
             elif text.startswith('chega '):
                 w.configure(text='↓ ' + text[6:], fg='#6cb8ff')
             else:
-                w.configure(text='⏱ ' + text, fg='#ff9b3d')
+                checked, fixed = self.ui_timer_checked(w.ui_name)
+                w.configure(text='⏱ ' + text + (UI_CHECK if checked else ''), fg=UI_FIXED_COLOR if fixed else '#ff9b3d')
             w.ui_timing = True
         elif getattr(w, 'ui_timing', False):
             w.ui_timing = False
@@ -140,6 +155,7 @@ def ui_timer_paint(self):
             if not label.winfo_exists():
                 continue
             text = self.ui_timer_text(name)
+            fixed = False
             if text == 'rearmar':
                 extra = '  ·  rearmar'
             elif text == 'pronta':
@@ -147,10 +163,13 @@ def ui_timer_paint(self):
             elif text.startswith('chega '):
                 extra = '  ·  ↓\u00a0' + text[6:].replace(' ', '\u00a0')
             elif text:
-                extra = '  ·  ⏱\u00a0' + text.replace(' ', '\u00a0')
+                checked, fixed = self.ui_timer_checked(name)
+                extra = '  ·  ⏱\u00a0' + text.replace(' ', '\u00a0') + (UI_CHECK if checked else '')
             else:
                 extra = ''
-            label.configure(text=base + extra)
+            if not hasattr(label, 'ui_color'):
+                label.ui_color = str(label.cget('fg'))
+            label.configure(text=base + extra, fg=UI_FIXED_COLOR if fixed else label.ui_color)
             alive.append((label, name, base))
         except tk.TclError:
             pass

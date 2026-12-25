@@ -17,8 +17,22 @@ print('ACERTAR'); a.ui_timer_started(NOVA); T[NOVA]['start']=now()-9; T[NOVA]['e
 a.ui_read_last=None; leu(now(),{NOVA:506}); ok(resta(NOVA)==401,'uma leitura só: não muda')
 leu(now()+2,{NOVA:499}); ok(resta(NOVA)==401,'duas que não batem com o relógio (2 s e caiu 7): não muda')
 duas({NOVA:506}); ok(resta(NOVA)==506 and T[NOVA]['total']==506,'modificador de +25%: 401 s vira 506 s')
-e=T[NOVA]['end']; duas({NOVA:505}); ok(T[NOVA]['end']==e,'diferença de 1 s: deixa como está')
-duas({C4:404}); ok(resta(C4)==404 and a.ui_cool_cells[6].cget('text')=='⏱ 6:44','chamada à mão, sem o programa: começa a contar '+a.ui_cool_cells[6].cget('text'))
+CEL=a.ui_cool_cells[4]; ok(CEL.cget('text')=='⏱ 8:26\u00a0✓' and CEL.cget('fg')==m.UI_FIXED_COLOR,'corrigiu: visto e azul na coluna: '+CEL.cget('text')); pausa(r,1.6); ok(CEL.cget('fg')=='#ff9b3d' and '✓' in CEL.cget('text'),'1 s depois: volta ao laranja, o visto fica')
+e=T[NOVA]['end']; duas({NOVA:round(e-now())-1}); ok(T[NOVA]['end']==e,'diferença de 1 s: deixa como está')
+T[NOVA].pop('checked'); T[NOVA].pop('fixed'); a.ui_timer_paint(); s0='✓' in CEL.cget('text'); duas({NOVA:round(e-now())}); ok(not s0 and '✓' in CEL.cget('text') and CEL.cget('fg')=='#ff9b3d','já estava certo: ganha o visto sem piscar')
+Win=type('Win',(tk.Toplevel,),dict(attributes=lambda s,*x,**y:None,overrideredirect=lambda s,*x:None)); T0_=tk.Toplevel
+o=m.LoadoutOverlay(a); o.passive_style=lambda:1; o.game_bounds=lambda:(0,0,1920,1080)
+def des(**k):
+    a.cfg['overlay_style']=dict(m.UI_OVERLAY_DEFAULT,cooldown=True,**k); m.tk.Toplevel=Win
+    try: o.render(m.overlay_items(a.cfg,a.slots))
+    finally: m.tk.Toplevel=T0_
+    a.ui_timer_paint(); r.update()
+des(); L=lambda n:[x[0] for x in a.ui_overlay_cool if x[1]==n and x[0].winfo_exists()][0]; cor=str(L(NOVA).cget('fg'))
+duas({NOVA:300}); ok('5:00\u00a0✓' in L(NOVA).cget('text') and str(L(NOVA).cget('fg'))==m.UI_FIXED_COLOR and str(L(C4).cget('fg'))==cor,'overlay: azul só na corrigida: '+L(NOVA).cget('text')); 
+for lay in ('Horizontal','Vertical'):
+    des(layout=lay,title=False); T[NOVA]['fixed']=now()+9; a.ui_timer_started(C4); a.ui_timer_paint(); w=o.win; w.geometry('+20+20'); w.deiconify(); w.lift(); pausa(r,.4); foto('/tmp/v_%s.png'%lay)
+T[NOVA]['fixed']=0; a.ui_timer_paint(); ok(str(L(NOVA).cget('fg'))==cor and '✓' in L(NOVA).cget('text') and '✓' not in L(C4).cget('text'),'depois volta à cor normal; sem leitura, sem visto'); a.ui_timers_reset(); a.ui_timer_started(NOVA); ok('✓' not in CEL.cget('text'),'contagem nova começa sem visto'); T[NOVA]['start']=now()-9; o.win.withdraw()
+duas({C4:404}); ok(resta(C4)==404 and a.ui_cool_cells[6].cget('text')=='⏱ 6:44\u00a0✓','chamada à mão, sem o programa: começa a contar '+a.ui_cool_cells[6].cget('text'))
 duas({SILO:12}); ok(SILO not in T,'tempo curto sem contagem: ignora, pode ser a chegada')
 a.ui_timer_started(SILO); f=T[SILO]['start']>now(); duas({SILO:5}); ok(f and T[SILO]['start']>now(),'tempo curto na fase de chegada: ignora')
 duas({SILO:150}); ok(resta(SILO)==150 and T[SILO]['start']<=now(),'recarga começou no jogo: sai da fase de chegada')
@@ -26,7 +40,7 @@ print('PRONTA'); T[NOVA]['start']=now()-30; duas({C4:403},[NOVA]); pausa(r,.4); 
 a.ui_timer_started(NOVA); duas({C4:402},[NOVA]); ok(resta(NOVA)>400,'acabou de enviar e ainda não lançou: não encerra')
 a.ui_read_last=None; leu(now(),{},[C4]); ok(C4 in T,'pronta numa leitura só: não encerra')
 print('ÁGUIA'); a.ui_timers_reset(); a.ui_timer_started(MET); g=dict(T[MET]); duas({MET:12}); ok(T[MET]==g and R_ not in T,'intervalo entre usos: não confunde com rearme')
-duas({MET:99}); ok(resta(R_)==99 and MET not in T and a.ui_timer_text(MET)=='1:39','rearme lido na Águia: '+a.ui_timer_text(MET))
+duas({MET:99}); ok(resta(R_)==99 and MET not in T and a.ui_timer_text(MET)=='1:39','rearme lido na Águia: '+a.ui_timer_text(MET)); ok(a.ui_cool_cells[3].cget('text')=='⏱ 1:39\u00a0✓','Águia mostra o visto do rearme')
 duas({MET:15}); ok(resta(R_)==15,'rearme no fim, tempo curto: continua acertando') if 0 else None
 T[R_]['start']=now()-60; duas({},[MET]); pausa(r,.4); ok(R_ not in T and not a.ui_eagle_left,'Águia pronta: encerra o rearme e devolve os usos')
 print('LIGAR E DESLIGAR'); ok(a.read_game.get(),'vem ligado'); a.read_game.set(False); a.ui_reset_changed(); ok(D()['read_game'] is False,'salva desligado'); a.ui_read_step(); ok(not m.UI_READ['on'],'thread para de ler'); a.read_game.set(True); a.ui_reset_changed(); a.active=True; a.ui_read_step(); a.active=False

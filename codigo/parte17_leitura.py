@@ -469,13 +469,15 @@ def ui_read_sync(self, name, end, left):
     if left <= UI_READ_SHORT and (not timer or timer['end'] - end > 30):
         return False  # tempo curto sem explicacao: pode ser a chegada
     if timer and timer.get('start', 0) <= now and abs(timer['end'] - end) <= 1.5:
-        return False
+        news = not timer.get('checked')
+        timer['checked'] = True  # ja estava certo: so ganha o visto
+        return news
     if name == UI_REARM and not timer:
         self.ui_rearm_start(now, left)
         timer = self.ui_timers[name]
     total = max(left, timer['total'] if timer else 0)
     self.ui_timers[name] = dict(start=min(now, timer['start']) if timer and 'start' in timer else now, end=end, total=total,
-                                kind='rearm' if name == UI_REARM else 'cool')
+                                kind='rearm' if name == UI_REARM else 'cool', checked=True, fixed=now + 1.2)
     self.ui_ready_until.pop(name, None)
     return True
 
