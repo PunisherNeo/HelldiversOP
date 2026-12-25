@@ -89,7 +89,10 @@ def ui_money(n):
 
 
 def ui_cost_icons(root):
-    """Icones das moedas: quatro cheios e quatro apagados. Desenho proprio, so as cores seguem o jogo."""
+    """Icones das moedas: quatro cheios e quatro apagados.
+
+    Usa as imagens de _internal/icones (enviadas pelo dono do projeto); a que faltar cai no desenho proprio abaixo.
+    """
     from PIL import Image, ImageDraw, ImageTk
     size = max(15, round(root.winfo_fpixels('1i') / 96 * 15))
 
@@ -124,6 +127,13 @@ def ui_cost_icons(root):
     d.rectangle((18, 54, 32, 66), fill='#f4cb35')
     d.rectangle((88, 54, 102, 66), fill='#f4cb35')
     out.append(im)
+    folder = Path(getattr(sys, '_MEIPASS', Path(sys.executable).parent / '_internal')) / 'icones'
+    for i, name in enumerate(('comum', 'raro', 'super', 'creditos')):
+        try:
+            with Image.open(folder / (name + '.png')) as im:
+                out[i] = im.convert('RGBA')
+        except (OSError, ValueError):
+            pass
     small = [im.resize((size, size), Image.Resampling.LANCZOS) for im in out]
     dim = []
     for im in small:
