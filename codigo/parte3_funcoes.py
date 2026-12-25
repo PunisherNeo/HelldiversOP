@@ -553,13 +553,15 @@ def ui_overlay_reset(self):
     self.ui_overlay_place(0, 50)
 
 
-def overlay_changed(self):
+def overlay_changed(self, keep=False):
     """O painel foi ligado ou desligado (chave ou voz)."""
     if self.overlay_timer is not None:
         self.root.after_cancel(self.overlay_timer)
         self.overlay_timer = None
     self.save()
-    if not self.overlay_enabled.get() and self.overlay is not None:
+    if not keep:
+        self.ui_peek_until = 0.0  # desligou agora: some na hora, mesmo no meio de um aviso
+    if not self.overlay_enabled.get() and self.overlay is not None and not self.ui_peek_visible():
         self.overlay.hide()
 
 
@@ -576,7 +578,7 @@ def toggle_overlay_voice(self):
     def expire():
         self.overlay_timer = None
         self.overlay_enabled.set(False)
-        self.overlay_changed()
+        self.overlay_changed(keep=True)  # acabou o tempo do comando de voz: nao corta um aviso de pronta
         self.voice_status.config(text='Overlay ocultado após %d segundos.' % seconds)
 
     self.overlay_timer = self.root.after(seconds * 1000, expire)

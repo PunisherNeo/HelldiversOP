@@ -183,6 +183,7 @@ def ui_timers_reset(self, spoken=False):
     self.ui_timers.clear()
     self.ui_eagle_left.clear()
     self.ui_ready_until.clear()
+    self.ui_peek_until = 0.0
     self.ui_timer_paint()
     self.status.config(text=('Recargas zeradas' + (' por voz.' if spoken else '.')) if had else 'Nenhuma recarga em contagem.')
 
@@ -228,6 +229,9 @@ def ui_reset_changed(self, *_):
     self.cfg['reset_voice_phrase'] = UI_RESET['phrase']
     self.cfg['reset_on_capture'] = self.reset_on_capture.get()
     self.cfg['read_game'] = self.read_game.get()
+    self.cfg['ready_peek'] = self.ready_peek.get()
+    if not self.ready_peek.get():
+        self.ui_peek_until = 0.0
     self.cfg['throw_seconds'] = ui_number(self.throw_seconds.get(), 0, 20, 2)
     self.save()
 
@@ -245,6 +249,10 @@ def ui_build_timer_settings(self, cards):
                        'contagem. Vale para modificadores de missão e para estratégias chamadas à mão.\n'
                        'Lê só o canto da tela do jogo, com os atalhos ativos. Nada é salvo nem enviado.').pack(anchor='w', pady=(4, 0))
     self.ui_fact(box, 'Última leitura', self.ui_read_var)
+    self.ui_switch(box, 'Mostrar o overlay quando uma recarga terminar', self.ready_peek, self.ui_reset_changed, lock=False,
+                   tip='Com o overlay desligado, ele aparece sozinho quando uma estratégia fica pronta, pisca a linha dela em '
+                       'verde e some depois de 5 segundos.\nVale para as estratégias que o overlay mostra. Com o overlay '
+                       'ligado, nada muda.').pack(anchor='w', pady=(4, 0))
     self.ui_switch(box, 'Zerar recargas ao confirmar a captura', self.reset_on_capture, self.ui_reset_changed, lock=False,
                    tip='A captura só funciona na tela de equipamento, então uma missão nova vai começar: as contagens da '
                        'anterior são zeradas e as Águias voltam com todos os usos.').pack(anchor='w', pady=(4, 0))

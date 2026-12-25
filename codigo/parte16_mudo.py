@@ -149,6 +149,48 @@ def ui_ready_mark(self, name):
     until = time.monotonic() + UI_READY_SECONDS
     for item in [name] + (self.ui_eagles_equipped() if name == UI_REARM else []):
         self.ui_ready_until[item] = until
+    if self.ready_peek.get():  # com o overlay ligado tambem marca: o aberto por voz pode fechar no meio do aviso
+        shown = {item[0] for item in overlay_items(self.cfg, self.slots)}
+        if shown & {n for n, t in self.ui_ready_until.items() if t == until}:
+            self.ui_peek_until = until + .3
+            if self.overlay is not None:
+                overlay_cycle(self.overlay)  # aparece ja, sem esperar o proximo ciclo
+
+
+def ui_peek_visible(self):
+    """Overlay desligado, mas aparecendo por uns segundos para avisar que algo ficou pronto."""
+    return time.monotonic() < self.ui_peek_until
+
+
+def overlay_cycle(self):
+    """Mostra ou esconde o overlay. Aparece ligado pela chave ou, por instantes, para o aviso de pronta."""
+    if self.failed:
+        return
+    try:
+        app = self.app
+        wanted = (app.overlay_enabled.get() or app.ui_peek_visible()) and not app.capture_busy and app.root.grab_current() is None
+        items = overlay_items(app.cfg, app.slots) if wanted else ()
+        bounds = self.game_bounds() if items else None
+        if bounds:
+            self.show(bounds, items)
+        else:
+            self.hide()
+    except Exception:
+        self.failed = True
+        try:
+            if self.win is not None:
+                self.win.destroy()
+                self.win = None
+        except tk.TclError:
+            pass
+        log_activation('Overlay: ' + traceback.format_exc())
+
+
+def overlay_tick(self):
+    """Substitui LoadoutOverlay.tick, que so olhava a chave do overlay."""
+    overlay_cycle(self)
+    if not self.failed:
+        self.app.root.after(350, self.tick)
 
 
 def ui_ready_now(self, name):

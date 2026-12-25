@@ -8,6 +8,7 @@ ui_original_run_macro = App.run_macro
 
 App.__init__ = app_init
 LoadoutOverlay.render = overlay_render
+LoadoutOverlay.tick = overlay_tick
 App.edit_overlay = lambda self: self.show_page('overlay')
 App.edit_actions = lambda self: self.show_page('acoes')
 for _f in (
@@ -27,7 +28,7 @@ for _f in (
         ui_shift_changed, run_macro, ui_eagles_equipped, ui_rearm_start, ui_throw_seconds, ui_timers_reset, ui_reset_changed, ui_build_timer_settings,
         ui_read_start, ui_read_step, ui_read_apply, ui_read_sync, ui_read_free, ui_timer_checked,
         ui_mute_start, ui_mute_step, ui_mute_visible, ui_mute_toggle, ui_mute_changed, ui_mute_hot, ui_build_mute,
-        ui_ready_mark, ui_ready_now, ui_ready_paint,
+        ui_ready_mark, ui_ready_now, ui_ready_paint, ui_peek_visible,
         ui_timers_start, ui_timer_started, ui_timer_text, ui_timer_tick, ui_timer_step, ui_timer_paint,
         ui_timer_clear, ui_ready_sound, ui_ready_changed, ui_build_ready_sound, ui_cooldown_refresh, ui_cooldown_column, ui_module_effect, ui_build_ship, ui_ship_click, ui_ship_have_changed, ui_ship_refresh, ui_profile_groups,
         ui_play_sound, ui_sound_changed, ui_overlay_layout, ui_update_start, ui_update_schedule, ui_update_auto_changed, ui_update_check, ui_update_wait,

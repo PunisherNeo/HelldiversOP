@@ -51,6 +51,7 @@ def ui_timers_start(self):
     self.ui_overlay_cool = []
     self.ui_overlay_rows = []   # (linha do overlay, estrategia, cor de fundo) para piscar quando ficar pronta
     self.ui_ready_until = {}    # estrategia -> ate quando mostrar 'pronta'
+    self.ui_peek_until = 0.0    # ate quando o overlay desligado aparece para avisar
     self.ui_read_start()
     self.ui_timer_tick()
 
