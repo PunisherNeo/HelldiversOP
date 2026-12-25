@@ -26,7 +26,7 @@ for _f in (
         user_select, user_new, user_arrows, user_ready, user_crop, user_check, user_from_file, user_from_clipboard,
         user_from_screen, user_folder, user_save, user_replace, user_refresh, user_delete,
         ui_shift_changed, run_macro, ui_eagles_equipped, ui_rearm_start, ui_throw_seconds, ui_timers_reset, ui_reset_changed, ui_build_timer_settings,
-        ui_read_start, ui_read_step, ui_read_apply, ui_read_sync, ui_read_free, ui_timer_checked,
+        ui_read_start, ui_read_step, ui_read_apply, ui_read_sync, ui_read_free, ui_timer_checked, ui_timer_look,
         ui_mute_start, ui_mute_step, ui_mute_visible, ui_mute_toggle, ui_mute_changed, ui_mute_hot, ui_build_mute,
         ui_ready_mark, ui_ready_now, ui_ready_paint, ui_peek_visible,
         ui_timers_start, ui_timer_started, ui_timer_text, ui_timer_tick, ui_timer_step, ui_timer_paint,

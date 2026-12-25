@@ -1,3 +1,4 @@
+import re
 from base_teste import *
 import tempfile
 EXE=sys.argv[1] if len(sys.argv)>1 else 'saida/t.exe'; cfg=tempfile.mkdtemp(); m=abrir(EXE,cfg); tk=m.tk; m.hotkey_loop=lambda *a:None; N=0
@@ -30,14 +31,14 @@ for i in range(3,10): a.rows[i][1].set(m.CATALOG[0][0]); a.choose(i)
 for i,n in ((3,'Suporte | MG-43 Metralhadora'),(4,'Águia | Bomba de 500 kg da Águia'),(5,'Orbital | Ataque orbital de precisão'),(6,'Sentinela | A/MG-43 Metralhadora sentinela'),(7,'Mochila | SH-20 Mochila de escudo balístico')): a.rows[i][1].set(n); a.choose(i)
 r.update(); C=a.ui_cool_cells
 print('CONTAGEM')
-envia(dict(a.slots[3],index=3)); pausa(r,.4); ok(C[3].cget('text')=='⏱ 8:00','MG-43 enviada: ⏱ 8:00 na coluna')
+envia(dict(a.slots[3],index=3)); pausa(r,.4); ok(C[3].cget('text')=='8:00','MG-43 enviada: 8:00 na coluna')
 a.ui_ship_click('admin',2); a.ui_ship_click('ponte',5); envia(dict(a.slots[5],index=5)); pausa(r,.4)
-ok(C[5].cget('text')=='⏱ 1:16','com Estímulo de Moral: Precisão conta 76 s (⏱ 1:16)')
+ok(C[5].cget('text')=='1:16','com Estímulo de Moral: Precisão conta 76 s (1:16)')
 t=a.ui_timers['Suporte | MG-43 Metralhadora']['end']; envia(dict(a.slots[3],index=3)); pausa(r,.3); ok(a.ui_timers['Suporte | MG-43 Metralhadora']['end']==t,'enviar de novo durante a recarga não reinicia')
 open(I+'/sons/recarga_pronta.mp3','wb').write(b'x'); MCI.clear()
 a.ui_timers['Orbital | Ataque orbital de precisão']['end']=time.monotonic()+.3; pausa(r,.8)
 ok('play hdop_pronta from 0' in MCI and 'pronta de novo' in a.status.var.get(),'no fim: toca o som e avisa')
-ok(C[5].cget('text')=='✔ pronta','coluna mostra pronta'); a.ui_ready_until.clear(); pausa(r,.4); ok(C[5].cget('text')=='76 s','coluna volta a mostrar a recarga')
+ok(C[5].cget('text')=='PRONTA','coluna mostra pronta'); a.ui_ready_until.clear(); pausa(r,.4); ok(C[5].cget('text')=='76 s','coluna volta a mostrar a recarga')
 a.ready_sound.set(False); a.ui_ready_changed(); MCI.clear(); envia(dict(a.slots[6],index=6)); pausa(r,.3); a.ui_timers['Sentinela | A/MG-43 Metralhadora sentinela']['end']=time.monotonic()+.2; pausa(r,.6); ok(not MCI,'som desligado: termina em silêncio')
 ok(json.loads(m.CONFIG.read_text('utf-8'))['ready_sound'] is False,'opção salva'); a.ready_sound.set(True); a.ui_ready_changed()
 os.remove(I+'/sons/recarga_pronta.mp3'); MCI.clear(); envia(dict(a.slots[7],index=7)); pausa(r,.3); a.ui_timers['Mochila | SH-20 Mochila de escudo balístico']['end']=time.monotonic()+.2; pausa(r,.6)
@@ -45,20 +46,20 @@ ok(not MCI and not er,'sem o MP3: termina em silêncio, sem erro'); MSG.clear();
 C[3].event_generate('<Button-1>') if 0 else a.ui_timer_clear(C[3].ui_name); pausa(r,.4); ok(C[3].cget('text')=='410 s' and 'Suporte | MG-43 Metralhadora' not in a.ui_timers,'clicar zera a contagem')
 print('ÁGUIAS')
 a.ui_ship_click('hangar',3); E5='Águia | Bomba de 500 kg da Águia'
-envia(dict(a.slots[4],index=4)); pausa(r,.4); ok(a.ui_eagle_left[E5]==1 and C[4].cget('text').startswith('⏱'),'500 kg (2 usos com o módulo): gasta 1, conta o intervalo')
+envia(dict(a.slots[4],index=4)); pausa(r,.4); ok(a.ui_eagle_left[E5]==1 and C[4].cget('fg')=='#ff9b3d','500 kg (2 usos com o módulo): gasta 1, conta o intervalo')
 E9='Águia | Ataque aéreo da Águia'; a.rows[6][1].set(E9); a.choose(6); R_=m.UI_REARM
 fim=lambda n:(a.ui_timers[n].update(end=time.monotonic()),pausa(r,.4)); usa=lambda k:(envia(dict(a.slots[k],index=k)),pausa(r,.4))
-fim(E5); usa(4); ok(C[4].cget('text')=='rearmar' and C[4].cget('fg')==m.UI_ERR and R_ not in a.ui_timers,'500 kg esgotada, Ataque aéreo ainda cheio: mostra rearmar')
+fim(E5); usa(4); ok(C[4].cget('text')=='REARMAR' and C[4].cget('fg')==m.UI_ERR and R_ not in a.ui_timers,'500 kg esgotada, Ataque aéreo ainda cheio: mostra rearmar')
 a.ui_ship_click('hangar',5); usa(10); ok(abs(a.ui_timers[R_]['total']-108)<1e-6,'rearmar com outra Águia ainda cheia: 108 s')
-ok(C[4].cget('text')==C[6].cget('text')==C[10].cget('text')=='⏱ 1:48','durante o rearme, todas as Águias mostram o tempo dele')
+ok(C[4].cget('text')==C[6].cget('text')==C[10].cget('text')=='1:48','durante o rearme, todas as Águias mostram o tempo dele')
 n_=dict(a.ui_eagle_left); usa(6); ok(a.ui_eagle_left==n_,'Águia chamada durante o rearme não gasta uso')
 MCI.clear(); open(I+'/sons/recarga_pronta.mp3','wb').write(b'x'); fim(R_)
-ok(not a.ui_eagle_left and C[4].cget('text')!='rearmar' and 'play hdop_pronta from 0' in MCI,'fim do rearme: usos voltam e toca o som')
+ok(not a.ui_eagle_left and C[4].cget('text')!='REARMAR' and 'play hdop_pronta from 0' in MCI,'fim do rearme: usos voltam e toca o som')
 usa(4); fim(E5); usa(4)
 for k in range(3):
     usa(6)
     if k<2: fim(E9)
-ok(R_ in a.ui_timers and abs(a.ui_timers[R_]['total']-120)<1e-6 and C[10].cget('text')=='⏱ 2:00','todas as Águias esgotadas: rearme automático de 120 s')
+ok(R_ in a.ui_timers and abs(a.ui_timers[R_]['total']-120)<1e-6 and C[10].cget('text')=='2:00','todas as Águias esgotadas: rearme automático de 120 s')
 fim(R_); a.rows[6][1].set('Sentinela | A/MG-43 Metralhadora sentinela'); a.choose(6); r.update()
 print('CONTADOR ATRASADO'); S_='Suporte | MG-43 Metralhadora'; a.ui_timers_reset()
 usa(3); a.ui_timers[S_]['end']=time.monotonic()+100; e_=a.ui_timers[S_]['end']; usa(3); ok(a.ui_timers[S_]['end']==e_,'faltando 100 s de 410: ignora')
@@ -81,8 +82,8 @@ def todos(w):
     z=[w.cget('text')] if isinstance(w,tk.Label) else []
     for c_ in w.winfo_children(): z+=todos(c_)
     return z
-t1=[x for x in todos(o.win) if '⏱' in x]; print('    overlay:',t1); ok(t1 and 'MG-43 Metralhadora' in t1[0],'overlay mostra a contagem ao lado do nome')
-pausa(r,1.3); t2=[x for x in todos(o.win) if '⏱' in x]; ok(t2!=t1,'e ela anda: '+str(t2))
+t1=[x for x in todos(o.win) if re.fullmatch(r'\d:\d\d(\u00a0✓)?',x)]; print('    overlay:',t1); ok(len(t1)==1 and any('MG-43 Metralhadora' in x for x in todos(o.win)),'overlay mostra a contagem da MG-43')
+pausa(r,1.3); t2=[x for x in todos(o.win) if re.fullmatch(r'\d:\d\d(\u00a0✓)?',x)]; ok(t2!=t1,'e ela anda: '+str(t2))
 o.win.geometry('+0+0'); o.win.deiconify(); pausa(r,.4); foto('/tmp/ov_cont.png'); o.win.withdraw()
 a.show_page('ops'); pausa(r,.4); foto('/tmp/ops_cont.png'); a.show_page('voz'); pausa(r,.4); foto('/tmp/voz_cont.png'); a.show_page('overlay'); pausa(r,.4); foto('/tmp/ovpag_cont.png')
 ok(not er,'sem erros '+str(er[:1])); print('TOTAL',N); sys.stdout.flush(); os._exit(0)

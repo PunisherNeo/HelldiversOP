@@ -21,7 +21,7 @@ a.rows[3][1].set('Águia | Metralhamento da Águia'); a.choose(3); a.rows[3][3].
 a.actions[4].update(phrase='correr',output=81); a.save(); antes=json.loads(m12.CONFIG.read_text('utf-8')); r.destroy()
 m=abrir('saida/t.exe',d); m.hotkey_loop=lambda *a:None; assert m.CONFIG==m12.CONFIG; r=m.tk.Tk(); a=m.App(r); r.update()
 dep=json.loads(m.CONFIG.read_text('utf-8')); dif={k for k in antes if antes[k]!=dep.get(k)}
-print('1.2 -> 1.10: chaves perdidas ou mudadas:',dif or 'nenhuma','| novas:',sorted(set(dep)-set(antes)))
+print('1.2 -> 1.24: chaves perdidas ou mudadas:',dif or 'nenhuma','| novas:',sorted(set(dep)-set(antes)))
 assert not dif and len(a.slots)==11 and a.conf.get()=='65' and a.ptt.get() and a.overlay_x.get()==80 and not a.auto_confirm.get() and a.actions[4]['phrase']=='correr'
 a.rows[4][3].set('novo'); a.save(); r.destroy()
-r=m12.tk.Tk(); a=m12.App(r); r.update(); print('1.10 -> 1.2:',a.slots[4]['phrase'],a.slots[4]['interval'],a.conf.get(),'| perfis guardados:',list(a.cfg['profiles'])); assert a.slots[4]['phrase']=='novo' and len(a.slots)==11; sys.stdout.flush(); os._exit(0)
+r=m12.tk.Tk(); a=m12.App(r); r.update(); print('1.24 -> 1.2:',a.slots[4]['phrase'],a.slots[4]['interval'],a.conf.get(),'| perfis guardados:',list(a.cfg['profiles'])); assert a.slots[4]['phrase']=='novo' and len(a.slots)==11; sys.stdout.flush(); os._exit(0)

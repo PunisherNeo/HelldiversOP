@@ -42,7 +42,7 @@ def execute(*args, **kwargs):
 
 def ui_clock(seconds):
     seconds = max(0, int(math.ceil(seconds - 1e-9)))
-    return '%d:%02d' % divmod(seconds, 60) if seconds >= 60 else '%d s' % seconds
+    return '%d:%02d' % divmod(seconds, 60)
 
 
 def ui_timers_start(self):
@@ -125,29 +125,6 @@ def ui_timer_step(self):
                 self.ui_ready_sound()
                 self.status.config(text='%s pronta de novo.' % name.split(' | ', 1)[-1])
     self.ui_timer_paint()
-
-
-def ui_timer_paint(self):
-    for w in getattr(self, 'ui_cool_cells', ()):
-        text = self.ui_timer_text(w.ui_name) if w.ui_name else ''
-        if text:
-            w.configure(text=('⏱ ' + text) if text != 'rearmar' else 'rearmar', fg=UI_ERR if text == 'rearmar' else '#ff9b3d')
-            w.ui_timing = True
-        elif getattr(w, 'ui_timing', False):
-            w.ui_timing = False
-            self.ui_cooldown_refresh()
-    alive = []
-    for label, name, base in self.ui_overlay_cool:
-        try:
-            if not label.winfo_exists():
-                continue
-            text = self.ui_timer_text(name)
-            label.configure(text=base + ('  ·  ⏱\u00a0' + text.replace(' ', '\u00a0') if text and text != 'rearmar'
-                                         else '  ·  rearmar' if text else ''))
-            alive.append((label, name, base))
-        except tk.TclError:
-            pass
-    self.ui_overlay_cool = alive
 
 
 def ui_timer_clear(self, name):

@@ -240,23 +240,23 @@ def overlay_draw(app, parent, items, style):
         if style.get('cooldown'):
             info = ui_cooldown(name, ui_ship_levels(app.cfg))
             cool = ui_cooldown_cell(info).replace(' ', '\u00a0') if info else ''  # o tempo nao quebra no meio
-        counted = None  # rotulo que recebe a contagem da recarga (atualizado pelo App a cada 250 ms)
-        if style['name']:
-            base = overlay_name(name) + ('  ·  ' + cool if cool else '')
-            counted = tk.Label(col, text=base, fg=colors['name'], font=font(8), **kw)
-            counted.pack(fill='x')
-        elif cool:
-            base = cool
-            counted = tk.Label(col, text=cool, fg=colors['name'], font=font(8), **kw)
-            counted.pack(fill='x')
+        if style['name'] or cool:
+            title = ([overlay_name(name)] if style['name'] else []) + ([cool] if cool else [])
+            tk.Label(col, text='  ·  '.join(title), fg=colors['name'], font=font(8), **kw).pack(fill='x')
+        spot, place = row, dict(side='right', padx=(px(8), px(2)), before=col)
         if style['phrase']:
-            label = tk.Label(col, text=phrase or 'Sem comando de voz', fg=GOLD if phrase else MUTED, font=font(11, 'bold'),
+            line = tk.Frame(col, bg=colors['row'])
+            line.pack(fill='x')
+            label = tk.Label(line, text=phrase or 'Sem comando de voz', fg=GOLD if phrase else MUTED, font=font(11, 'bold'),
                              **kw)
-            label.pack(fill='x')
-            if counted is None:
-                counted, base = label, label.cget('text')
-        if counted is not None and real and hasattr(app, 'ui_overlay_cool'):
-            app.ui_overlay_cool.append((counted, name, base))
+            label.pack(side='left')
+            if side:  # lado a lado, o tempo cabe na linha do comando de voz sem alargar tanto o painel
+                spot, place = line, dict(side='right', padx=(px(8), 0), before=label)
+        if real and (style['name'] or cool or style['phrase']) and hasattr(app, 'ui_overlay_cool'):
+            # Contagem da recarga: so aparece enquanto corre (ui_timer_paint, a cada 250 ms).
+            timer = tk.Label(spot, text='', bg=colors['row'], padx=0, pady=0, bd=0)
+            timer.ui_sizes = (max(8, round((13 if side else 15) * k)), max(7, round(9 * k)))
+            app.ui_overlay_cool.append((timer, name, place))
         if style['arrows']:
             tk.Label(col, text=app.show_code(code).replace('  ', ' '), fg=GOLD, font=font(9),
                      **kw).pack(fill='x')
@@ -269,10 +269,18 @@ def overlay_fit(app, parent, items, style, height, width=1920):
     side = style['layout'] == 'Horizontal'
     while True:
         panel = overlay_draw(app, parent, items, style)
+        # Mede com todos os tempos na tela: o painel nao pode passar da borda quando eles aparecerem.
+        timers = [t for t in getattr(app, 'ui_overlay_cool', ()) if t[0].winfo_exists() and str(t[0]).startswith(str(panel) + '.')]
+        for label, _, place in timers:
+            label.configure(text='0:00' + UI_CHECK, font=ui_timer_font(label.ui_sizes[0]))
+            label.pack(**place)
         panel.update_idletasks()
         need, room = (panel.winfo_reqwidth(), width) if side else (panel.winfo_reqheight(), height)
         if need <= room or style['scale'] <= 40:
             panel.ui_scale = style['scale']
+            for label, _, _ in timers:
+                label.configure(text='')
+                label.pack_forget()
             return panel
         panel.destroy()
         style['scale'] = max(40, min(style['scale'] - 4, int(style['scale'] * room / need)))
@@ -297,6 +305,8 @@ def overlay_render(self, items):
     bounds = self.game_bounds()
     overlay_fit(self.app, win, items, style, bounds[3] - bounds[1] if bounds else 1080,
                 bounds[2] - bounds[0] - 24 if bounds else 1896)
+    if hasattr(self.app, 'ui_overlay_cool'):
+        self.app.ui_timer_paint()  # os tempos que ja estao correndo aparecem junto
     win.update_idletasks()
     self.content = items
     self.position = None

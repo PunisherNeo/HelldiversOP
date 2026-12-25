@@ -6,6 +6,7 @@ def app_init(self, root):
     """Substitui App.__init__. O bloco de estado e os servicos sao os do original, na mesma ordem."""
     # --- estado (igual ao original) ---
     self.root = root
+    ui_font_load(root)
     self.cfg = load_config()
     self.slots = self.cfg['slots']
     self.actions = action_slots(self.cfg.get('actions'))

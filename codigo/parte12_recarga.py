@@ -144,6 +144,7 @@ def ui_cooldown_refresh(self):
         name = self.slots[i]['strategy'] if i < len(self.slots) and self.slots[i].get('code') else ''
         info = ui_cooldown(name, levels) if name else None
         w.configure(text=ui_cooldown_cell(info) if name else '',
+                    font=('Segoe UI', 9, 'bold'),
                     fg=GOLD if info and (info['now'] < info['base'] or info.get('uses_now', 0) > info.get('uses', 0)) else MUTED)
         w.ui_name, w.ui_info = name, info
         if i == 10:  # a linha 11 so existe com Aguia na lista
@@ -157,7 +158,7 @@ def ui_cooldown_column(self, grid):
     head.grid(row=0, column=5, sticky='w', padx=5, pady=(1, 2))
     UiTip(head, 'Tempo de recarga com os módulos marcados na aba Nave. Dourado: algum módulo reduz o tempo.\n'
                 'Águias: usos por rearme e tempo entre usos. Passe o mouse para ver o detalhe.\n'
-                'Depois de enviar uma estratégia, mostra a contagem (⏱); clique nela para zerar.')
+                'Depois de enviar uma estratégia, mostra a contagem (6:41); clique nela para zerar.')
     self.ui_cool_cells = []
     for i in range(11):
         w = tk.Label(grid, text='', bg=PANEL, fg=MUTED, anchor='e', font=('Segoe UI', 9, 'bold'), padx=2)

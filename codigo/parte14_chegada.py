@@ -132,51 +132,6 @@ def ui_timer_checked(self, name):
     return True, now < timer.get('fixed', 0)
 
 
-def ui_timer_paint(self):
-    for w in getattr(self, 'ui_cool_cells', ()):
-        text = self.ui_timer_text(w.ui_name) if w.ui_name else ''
-        if text:
-            if text == 'rearmar':
-                w.configure(text='rearmar', fg=UI_ERR)
-            elif text == 'pronta':
-                w.configure(text='✔ pronta', fg=UI_OK)
-            elif text.startswith('chega '):
-                w.configure(text='↓ ' + text[6:], fg='#6cb8ff')
-            else:
-                checked, fixed = self.ui_timer_checked(w.ui_name)
-                w.configure(text='⏱ ' + text + (UI_CHECK if checked else ''), fg=UI_FIXED_COLOR if fixed else '#ff9b3d')
-            w.ui_timing = True
-        elif getattr(w, 'ui_timing', False):
-            w.ui_timing = False
-            self.ui_cooldown_refresh()
-    alive = []
-    for label, name, base in self.ui_overlay_cool:
-        try:
-            if not label.winfo_exists():
-                continue
-            text = self.ui_timer_text(name)
-            fixed = False
-            if text == 'rearmar':
-                extra = '  ·  rearmar'
-            elif text == 'pronta':
-                extra = '  ·  ✔\u00a0pronta'
-            elif text.startswith('chega '):
-                extra = '  ·  ↓\u00a0' + text[6:].replace(' ', '\u00a0')
-            elif text:
-                checked, fixed = self.ui_timer_checked(name)
-                extra = '  ·  ⏱\u00a0' + text.replace(' ', '\u00a0') + (UI_CHECK if checked else '')
-            else:
-                extra = ''
-            if not hasattr(label, 'ui_color'):
-                label.ui_color = str(label.cget('fg'))
-            label.configure(text=base + extra, fg=UI_FIXED_COLOR if fixed else label.ui_color)
-            alive.append((label, name, base))
-        except tk.TclError:
-            pass
-    self.ui_overlay_cool = alive
-    self.ui_ready_paint()
-
-
 def ui_timers_reset(self, spoken=False):
     """Zera todas as contagens e devolve os usos das Aguias (fim de partida, por voz ou pelo botao)."""
     had = bool(self.ui_timers) or bool(self.ui_eagle_left)

@@ -70,15 +70,15 @@ a.ui_mute_toggle(); ok(m.UI_MUTE['on'] and a.ui_mute_button.text=='Voltar a ouvi
 aperta(120,{17}); ok(D()['mute_key']==120 and D()['mute_mod']==2,'volta para Ctrl+F9')
 print('PRONTA'); a.ready_sound.set(False); fim=lambda n:(a.ui_timers[n].update(end=time.monotonic(),start=0),a.ui_timer_step(),r.update())
 a.cfg['overlay_style']=dict(m.UI_OVERLAY_DEFAULT); des(); C=a.ui_cool_cells; linha=lambda n:[x for x in a.ui_overlay_rows if x[1]==n and x[0].winfo_exists()][0]
-a.ui_timer_started(S); fim(S); ok(C[3].cget('text')=='✔ pronta' and [t for t in textos(o.win) if 'pronta' in t],'coluna e overlay mostram pronta: '+[t for t in textos(o.win) if 'pronta' in t][0])
+a.ui_timer_started(S); fim(S); ok(C[3].cget('text')=='PRONTA' and [t for t in textos(o.win) if 'PRONTA' in t],'coluna e overlay mostram pronta: '+[t for t in textos(o.win) if 'PRONTA' in t][0])
 cores=set(); t0=time.time()
 while time.time()-t0<1.6: pausa(r,.05); cores.add(str(linha(S)[0].cget('bg')))
 ok(cores=={m.UI_READY_COLOR,linha(S)[2]} and str(linha(Q)[0].cget('bg'))==linha(Q)[2],'só a linha dela pisca'); 
 while str(linha(S)[0].cget('bg'))!=m.UI_READY_COLOR: pausa(r,.05)
-pausa(r,5); ok('pronta' not in C[3].cget('text') and not [t for t in textos(o.win) if 'pronta' in t] and str(linha(S)[0].cget('bg'))==linha(S)[2],'depois de 5 s volta ao normal: '+C[3].cget('text'))
-a.ui_timer_started(S); fim(S); a.ui_timer_started(S); ok('pronta' not in C[3].cget('text'),'chamar de novo tira o aviso'); a.ui_timers_reset()
-a.ui_timer_started(E5); a.ui_eagle_left[E5]=0; a.ui_rearm_start(time.monotonic(),120); fim(m.UI_REARM); ok(C[4].cget('text')==C[5].cget('text')=='✔ pronta','fim do rearme: todas as Águias piscam')
-a.ui_timers_reset(); ok('pronta' not in C[4].cget('text'),'zerar limpa o aviso')
+pausa(r,5); ok('PRONTA' not in C[3].cget('text') and not [t for t in textos(o.win) if 'PRONTA' in t] and str(linha(S)[0].cget('bg'))==linha(S)[2],'depois de 5 s volta ao normal: '+C[3].cget('text'))
+a.ui_timer_started(S); fim(S); a.ui_timer_started(S); ok('PRONTA' not in C[3].cget('text'),'chamar de novo tira o aviso'); a.ui_timers_reset()
+a.ui_timer_started(E5); a.ui_eagle_left[E5]=0; a.ui_rearm_start(time.monotonic(),120); fim(m.UI_REARM); ok(C[4].cget('text')==C[5].cget('text')=='PRONTA','fim do rearme: todas as Águias piscam')
+a.ui_timers_reset(); ok('PRONTA' not in C[4].cget('text'),'zerar limpa o aviso')
 a.cfg['overlay_style']['ready']=False; des(); a.ui_timer_started(S); fim(S); cores=set(); t0=time.time()
 while time.time()-t0<1.2: pausa(r,.05); cores.add(str(linha(S)[0].cget('bg')))
 ok(len(cores)==1,'opção desligada: não pisca'); a.cfg['overlay_style']['ready']=True
