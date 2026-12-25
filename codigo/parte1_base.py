@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Helldivers OP 1.20 - camada de interface e alteracoes sobre a versao 1.0.
+"""Helldivers OP 1.21 - camada de interface e alteracoes sobre a versao 1.0.
 
 Este arquivo e executado dentro do modulo original (HelldiversOP.pyw), logo antes de main().
 Ele substitui apenas metodos de apresentacao da classe App; voz, atalhos globais, captura,
 reconhecimento, execucao das sequencias e licenca continuam sendo os do programa original.
 """
 
-UI_VERSION = '1.20'
+UI_VERSION = '1.21'
 UI_DEFAULT_SIZE = (1100, 720)
 UI_MIN_SIZE = (940, 560)
 UI_OK, UI_OFF, UI_WARN, UI_ERR = '#4cc46a', '#7b828c', '#ffd02b', '#ff5d4d'

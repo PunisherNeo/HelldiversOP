@@ -735,6 +735,8 @@ def user_replace(self, old, item):
 
 def user_refresh(self, *names):
     """Atualiza seletores, icones em cache e overlay depois de uma mudanca no catalogo."""
+    for name in names:
+        UI_READ['refs'].pop(name, None)  # a leitura da tela usa a imagem nova
     for key in [k for k in self.strategy_images if k[0] in names]:
         del self.strategy_images[key]
     options = ui_catalog_names()

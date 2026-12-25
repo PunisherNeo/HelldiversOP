@@ -208,6 +208,7 @@ def ui_reset_changed(self, *_):
     self.cfg['reset_voice_enabled'] = UI_RESET['on']
     self.cfg['reset_voice_phrase'] = UI_RESET['phrase']
     self.cfg['reset_on_capture'] = self.reset_on_capture.get()
+    self.cfg['read_game'] = self.read_game.get()
     self.cfg['throw_seconds'] = ui_number(self.throw_seconds.get(), 0, 20, 2)
     self.save()
 
@@ -220,6 +221,11 @@ def ui_build_timer_settings(self, cards):
     self.ui_info(row, 'Tempo médio entre o fim das setas e você jogar a estratégia no chão. Soma com o tempo de '
                       'chegada de cada estratégia antes de a recarga começar.').pack(side='left', padx=5)
     self.ui_spin(row, self.throw_seconds, 0, 20, 1, self.ui_reset_changed, lock=False).pack(side='right')
+    self.ui_switch(box, 'Acertar a recarga pela tela do jogo', self.read_game, self.ui_reset_changed, lock=False,
+                   tip='Com o menu de estratégias aberto, o programa lê o tempo que o jogo mostra (T-06:41) e acerta a '
+                       'contagem. Vale para modificadores de missão e para estratégias chamadas à mão.\n'
+                       'Lê só o canto da tela do jogo, com os atalhos ativos. Nada é salvo nem enviado.').pack(anchor='w', pady=(4, 0))
+    self.ui_fact(box, 'Última leitura', self.ui_read_var)
     self.ui_switch(box, 'Zerar recargas ao confirmar a captura', self.reset_on_capture, self.ui_reset_changed, lock=False,
                    tip='A captura só funciona na tela de equipamento, então uma missão nova vai começar: as contagens da '
                        'anterior são zeradas e as Águias voltam com todos os usos.').pack(anchor='w', pady=(4, 0))

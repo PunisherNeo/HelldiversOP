@@ -80,6 +80,8 @@ def app_init(self, root):
     self.reset_phrase = tk.StringVar(root, str(get('reset_voice_phrase', DEFAULT_RESET_VOICE)))
     UI_RESET.update(on=self.reset_voice_enabled.get(), phrase=self.reset_phrase.get())
     self.reset_on_capture = tk.BooleanVar(root, bool(get('reset_on_capture', True)))
+    self.read_game = tk.BooleanVar(root, bool(get('read_game', True)))
+    self.ui_read_var = tk.StringVar(root, '—')
     self.ui_mute_start()
     self.shift_send = tk.BooleanVar(root, bool(get('shift_send', True)))
     self.update_auto = tk.BooleanVar(root, bool(get('update_auto', True)))

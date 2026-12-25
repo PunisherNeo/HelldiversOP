@@ -26,7 +26,11 @@ def execute(*args, **kwargs):
         args = args[:3] + (watch,) + args[4:]
     else:
         said = None
-    result = ui_execute_before_timer(*args, **kwargs)
+    UI_READ['sending'] += 1  # a leitura da tela espera, para nao disputar o processador com as teclas
+    try:
+        result = ui_execute_before_timer(*args, **kwargs)
+    finally:
+        UI_READ['sending'] -= 1
     try:
         if said is not None and any('sequência enviada' in m for m in said) and isinstance(slot, dict) \
                 and slot.get('kind') != 'action':
@@ -47,6 +51,7 @@ def ui_timers_start(self):
     self.ui_overlay_cool = []
     self.ui_overlay_rows = []   # (linha do overlay, estrategia, cor de fundo) para piscar quando ficar pronta
     self.ui_ready_until = {}    # estrategia -> ate quando mostrar 'pronta'
+    self.ui_read_start()
     self.ui_timer_tick()
 
 
@@ -90,6 +95,7 @@ def ui_timer_text(self, name):
 def ui_timer_tick(self):
     try:
         self.ui_mute_step()
+        self.ui_read_step()
         self.ui_timer_step()
     except Exception:
         log_activation('Contador de recarga: ' + traceback.format_exc())
