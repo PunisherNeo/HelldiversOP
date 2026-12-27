@@ -20,8 +20,8 @@ m12=abrir12(); m12.hotkey_loop=lambda *a:None; r=m12.tk.Tk(); a=m12.App(r); r.up
 a.rows[3][1].set('Águia | Metralhamento da Águia'); a.choose(3); a.rows[3][3].set('rajada'); a.rows[4][4].set('90'); a.conf.set('65'); a.ptt.set(True); a.overlay_x.set(80); a.auto_confirm.set(False); a.cfg['auto_confirm']=False
 a.actions[4].update(phrase='correr',output=81); a.save(); antes=json.loads(m12.CONFIG.read_text('utf-8')); r.destroy()
 m=abrir('saida/t.exe',d); m.hotkey_loop=lambda *a:None; assert m.CONFIG==m12.CONFIG; r=m.tk.Tk(); a=m.App(r); r.update()
-dep=json.loads(m.CONFIG.read_text('utf-8')); dif={k for k in antes if antes[k]!=dep.get(k)}
-print('1.2 -> 1.25: chaves perdidas ou mudadas:',dif or 'nenhuma','| novas:',sorted(set(dep)-set(antes)))
+dep=json.loads(m.CONFIG.read_text('utf-8')); assert all(x.pop('output_mod')==0 for x in dep['actions']),'acoes antigas ficam sem combinacao'; dif={k for k in antes if antes[k]!=dep.get(k)}
+print('1.2 -> 1.26: chaves perdidas ou mudadas:',dif or 'nenhuma','| novas:',sorted(set(dep)-set(antes)))
 assert not dif and len(a.slots)==11 and a.conf.get()=='65' and a.ptt.get() and a.overlay_x.get()==80 and not a.auto_confirm.get() and a.actions[4]['phrase']=='correr'
-a.rows[4][3].set('novo'); a.save(); r.destroy()
-r=m12.tk.Tk(); a=m12.App(r); r.update(); print('1.25 -> 1.2:',a.slots[4]['phrase'],a.slots[4]['interval'],a.conf.get(),'| perfis guardados:',list(a.cfg['profiles'])); assert a.slots[4]['phrase']=='novo' and len(a.slots)==11; sys.stdout.flush(); os._exit(0)
+a.rows[4][3].set('novo'); a.actions[4].update(output=121,output_mod=1); a.save(); r.destroy()
+r=m12.tk.Tk(); a=m12.App(r); r.update(); print('1.26 -> 1.2:',a.slots[4]['phrase'],a.slots[4]['interval'],a.conf.get(),'| perfis guardados:',list(a.cfg['profiles'])); assert a.slots[4]['phrase']=='novo' and len(a.slots)==11 and a.actions[4]['output']==121 and 'output_mod' not in a.actions[4],'a 1.2 envia so a tecla'; print('combinada na 1.2: envia so a tecla'); sys.stdout.flush(); os._exit(0)

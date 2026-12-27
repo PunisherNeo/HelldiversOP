@@ -21,7 +21,7 @@ for _f in (
         ui_overlay_sample, ui_overlay_soon, ui_overlay_preview, ui_overlay_paint, ui_overlay_drag, ui_overlay_place, ui_overlay_changed, ui_overlay_seconds,
         ui_overlay_reset, overlay_changed, toggle_overlay_voice,
         action_used, action_list, action_show, action_changed, action_leave, action_select, action_new, action_warn,
-        action_output, action_hot, action_save, action_delete, action_test,
+        action_output, action_output_mods, action_output_show, ui_action_clash, action_hot, action_save, action_delete, action_test,
         ui_build_strategies, user_list, user_show, user_note, user_picture, user_values, user_changed, user_leave,
         user_select, user_new, user_arrows, user_ready, user_crop, user_check, user_from_file, user_from_clipboard,
         user_from_screen, user_folder, user_save, user_replace, user_refresh, user_delete,

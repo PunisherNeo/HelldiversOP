@@ -607,8 +607,8 @@ def ui_build_actions(self, page):
     head = tk.Frame(titles, bg=PANEL)
     head.pack(anchor='w')
     self.label(head, 'Ações personalizadas', INK, ('Segoe UI', 12, 'bold')).pack(side='left')
-    self.ui_info(head, 'Cada ação envia uma tecla ao jogo, sem Ctrl, quando você diz o comando ou usa o atalho.\n'
-                       'Exemplo: Curar → V.').pack(side='left', padx=6)
+    self.ui_info(head, 'Cada ação envia uma tecla ou uma combinação quando você diz o comando ou usa o atalho.\n'
+                       'Exemplos: Curar → V; Salvar clipe → Alt+F10.').pack(side='left', padx=6)
     self.ui_action_count = self.label(titles, '', MUTED, ('Segoe UI', 9))
     self.ui_action_count.pack(anchor='w')
     self.ui_action_buttons = {}
@@ -635,13 +635,23 @@ def ui_build_actions(self, page):
     interval = self.ui_spin(grid, self.ui_action_vars['interval'], 10, 500, 5, lambda: None, width=6)
     for j, (title, weight, w, tip) in enumerate((
             ('Comando de voz', 3, phrase, 'Palavra ou frase. Pode ficar vazio se houver atalho.'),
-            ('Tecla a enviar', 2, output, 'Clique e pressione a tecla física. Botão direito limpa.'),
+            ('Tecla a enviar', 2, output, 'Clique e pressione a tecla, sozinha ou combinada (Alt+F10). Botão direito limpa.'),
             ('Atalho opcional', 2, hot, 'Clique e pressione a combinação. Backspace limpa.'),
             ('Intervalo (ms)', 0, interval, 'Tempo em que a tecla fica pressionada.'))):
         grid.columnconfigure(j, weight=weight, uniform='a' if weight else '')
         self.label(grid, title, MUTED, ('Segoe UI', 9)).grid(row=0, column=j, sticky='w', padx=3)
         w.grid(row=1, column=j, sticky='nsew', padx=3, pady=2, ipady=4)
         UiTip(w, tip)
+    mods = tk.Frame(grid, bg=PANEL)
+    mods.grid(row=2, column=1, sticky='w', padx=3)
+    self.ui_action_mods = {}
+    for bit, _, name in UI_COMBO:
+        var = self.ui_action_mods[bit] = tk.BooleanVar(self.root, False)
+        w = ttk.Checkbutton(mods, text=name, variable=var, command=self.action_output_mods, style='OpsSwitch.TCheckbutton')
+        w.pack(side='left', padx=(0, 10))
+        UiTip(w, 'Marque para enviar %s junto com a tecla. Útil quando outro programa pega a combinação antes de ela '
+                 'chegar aqui.' % name)
+        self.fields.append((w, 'normal'))
     self.fields.extend([(phrase, 'normal'), (output, 'readonly'), (hot, 'readonly')])
     self.ui_action_phrase = phrase
     output.bind('<KeyPress>', self.action_output)
@@ -661,7 +671,7 @@ def ui_build_actions(self, page):
     box.pack(fill='both', expand=True)
     self.ui_action_list = tree = ttk.Treeview(box, columns=('output', 'hot', 'interval'), show='tree headings',
                                               selectmode='browse', style='OpsList.Treeview', height=4)
-    for key, title, width, stretch in (('#0', 'COMANDO DE VOZ', 300, True), ('output', 'TECLA', 130, False),
+    for key, title, width, stretch in (('#0', 'COMANDO DE VOZ', 300, True), ('output', 'TECLA', 150, False),
                                        ('hot', 'ATALHO', 170, False), ('interval', 'ms', 70, False)):
         tree.heading(key, text=title, anchor='w')
         tree.column(key, width=width, minwidth=60, stretch=stretch, anchor='w')
@@ -692,7 +702,7 @@ def action_list(self):
     for i in used:
         a = self.actions[i]
         tree.insert('', 'end', iid=str(i), text='  ' + (a['phrase'] or '(sem comando de voz)'),
-                    values=(ptt_name(a['output']) if a['output'] else '—', key_name(a['mod'], a['key']) or '—', a['interval']))
+                    values=(ui_action_name(a) or '—', key_name(a['mod'], a['key']) or '—', a['interval']))
     self.ui_action_count.configure(text='%d de %d cadastradas' % (len(used), ACTION_COUNT))
     if self.ui_action_index in used:
         tree.selection_set(str(self.ui_action_index))
@@ -705,11 +715,11 @@ def action_show(self, i):
     self.ui_action_draft = a
     v = self.ui_action_vars
     v['phrase'].set(a['phrase'] if a else '')
-    v['output'].set(ptt_name(a['output']) if a and a['output'] else '')
     v['hot'].set(key_name(a['mod'], a['key']) if a else '')
     v['interval'].set(str(a['interval']) if a else '50')
     tree = self.ui_action_list
     if i is None:
+        self.action_output_show()
         self.ui_action_title.configure(text='NENHUMA AÇÃO SELECIONADA')
         self.ui_action_note.configure(text='Clique em Nova ação para começar.', fg=MUTED)
         tree.selection_set(())
@@ -717,6 +727,7 @@ def action_show(self, i):
     exists = tree.exists(str(i))
     self.ui_action_title.configure(text='EDITAR AÇÃO' if exists else 'NOVA AÇÃO')
     self.ui_action_note.configure(text='', fg=MUTED)
+    self.action_output_show()
     if exists and tree.selection() != (str(i),):
         tree.selection_set(str(i))
     elif not exists:
@@ -769,19 +780,6 @@ def action_warn(self, text):
     self.ui_action_note.configure(text=text, fg=UI_ERR)
 
 
-def action_output(self, event):
-    if self.active or self.ui_action_index is None:
-        return 'break'
-    k = event.keycode if event is not None else 0
-    if event is not None and event.keysym == 'Tab':
-        return None
-    if k and not valid_output(k):
-        return 'break'
-    self.ui_action_draft['output'] = k
-    self.ui_action_vars['output'].set(ptt_name(k) if k else '')
-    return 'break'
-
-
 def action_hot(self, event):
     if event.keysym == 'Tab':
         return None
@@ -821,6 +819,10 @@ def action_save(self):
     if not a['phrase'] and not a['key']:
         self.action_warn('Defina um comando de voz ou um atalho.')
         return False
+    clash = self.ui_action_clash(a)
+    if clash:
+        self.action_warn(clash)
+        return False
     i = self.ui_action_index
     self.actions[i].update(a)
     self.save()
@@ -838,7 +840,7 @@ def action_delete(self):
     if not messagebox.askyesno('Excluir ação', 'Excluir a ação "%s"?' % (a['phrase'] or key_name(a['mod'], a['key'])),
                                icon='warning', default='no', parent=self.root):
         return
-    a.update(phrase='', output=0, mod=0, key=0, interval=50)
+    a.update(phrase='', output=0, output_mod=0, mod=0, key=0, interval=50)
     self.save()
     self.action_list()
     used = self.action_used()
@@ -878,7 +880,7 @@ def action_test(self):
         except queue.Empty:
             self.root.after(100, wait)
 
-    self.status.config(text='A tecla %s será enviada em 3 segundos. Deixe o jogo em foco.' % ptt_name(action['output']))
+    self.status.config(text='%s será enviada em 3 segundos. Deixe o jogo em foco.' % ui_action_name(action))
     self.root.after(3000, send)
 
 
